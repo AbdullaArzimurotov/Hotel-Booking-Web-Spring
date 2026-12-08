@@ -20,6 +20,7 @@
             <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/users}">Пользователи</a>
             <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/room-types}">Типы номеров</a>
             <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/amenities}">Удобства</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/mobile}">Android</a>
             <a sec:authorize="hasRole('RECEPTIONIST')" th:href="@{/reception/bookings}">Брони</a>
             <a sec:authorize="hasRole('RECEPTIONIST')" th:href="@{/reception/rooms}">Номерной фонд</a>
             <a sec:authorize="hasRole('RECEPTIONIST')" th:href="@{/reception/stays}">Проживания</a>

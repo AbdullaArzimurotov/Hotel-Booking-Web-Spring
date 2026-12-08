@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Администрирование Android', ~{::main})}">
+<main>
+    <div class="section-heading">
+        <h1>Администрирование Android</h1>
+        <form th:action="@{/admin/mobile/disconnect}" method="post">
+            <button type="submit" class="btn btn-outline-dark">Выйти из Android</button>
+        </form>
+    </div>
+    <nav class="actions mb-3" aria-label="Разделы мобильного администратора">
+        <a th:each="option : ${sections}" th:text="${option.label}"
+           th:class="${option == section ? 'btn btn-primary' : 'btn btn-outline-dark'}"
+           th:attr="aria-current=${option == section ? 'page' : null}" th:href="@{/admin/mobile(section=${option})}"></a>
+    </nav>
+    <form class="panel row g-3 align-items-end mb-4" th:action="@{/admin/mobile}" method="get">
+        <input type="hidden" name="section" th:value="${section}">
+        <label class="col-md-9">Поиск<input class="form-control" name="q" maxlength="120" type="search" th:value="${query}"></label>
+        <div class="col-md-3"><button class="btn btn-primary w-100">Найти</button></div>
+    </form>
+    <p th:if="${total == 0}" class="panel">Записи не найдены.</p>
+    <div th:unless="${total == 0}" class="panel table-responsive table-panel">
+        <table class="table align-middle">
+            <thead th:switch="${section.name()}">
+                <tr th:case="'BOOKINGS'"><th>Номер брони</th><th>Гость</th><th>Отель</th><th>Период</th><th>Статус</th><th>Действие</th></tr>
+                <tr th:case="'ROOMS'"><th>Отель</th><th>Категория</th><th>Номер и доступность</th></tr>
+                <tr th:case="'CUSTOMERS'"><th>Имя</th><th>Электронная почта</th><th>Статус</th></tr>
+                <tr th:case="'SERVICES'"><th>Отель</th><th>Услуга</th><th>Цена и доступность</th></tr>
+            </thead>
+            <tbody>
+            <th:block th:each="item : ${rows}" th:switch="${section.name()}">
+                <tr th:case="'BOOKINGS'">
+                    <td th:text="${item.path('number').asText()}"></td>
+                    <td th:text="${item.path('customer').asText()}"></td>
+                    <td th:text="${item.path('hotel').asText()}"></td>
+                    <td th:text="|${item.path('checkIn').asText()} — ${item.path('checkOut').asText()}|"></td>
+                    <td th:text="${#messages.msg('mobile.booking.' + item.path('status').asText())}"></td>
+                    <td>
+                        <form th:if="${item.path('status').asText() == 'CONFIRMED' or item.path('status').asText() == 'PENDING_PAYMENT'}"
+                              th:action="@{/admin/mobile/bookings/{id}/cancel(id=${item.path('id').asText()})}" method="post">
+                            <button class="btn btn-outline-dark btn-sm">Отменить бронь</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:case="'ROOMS'">
+                    <td><strong th:text="${item.path('hotel').asText()}"></strong><br><span th:text="${item.path('city').asText()}"></span></td>
+                    <td th:text="${#messages.msg('mobile.room.' + item.path('kind').asText())}"></td>
+                    <td><form class="actions" th:action="@{/admin/mobile/rooms/{id}(id=${item.path('id').asText()})}" method="post">
+                        <label>Номер<input name="number" class="form-control" required maxlength="32" th:value="${item.path('number').asText()}"></label>
+                        <label>Доступность<select name="active" class="form-select">
+                            <option value="true">Доступен</option>
+                            <option value="false" th:selected="${!item.path('active').asBoolean()}">Скрыт</option>
+                        </select></label>
+                        <button class="btn btn-outline-dark">Сохранить</button>
+                    </form></td>
+                </tr>
+                <tr th:case="'CUSTOMERS'">
+                    <td th:text="${item.path('name').asText()}"></td>
+                    <td th:text="${item.path('email').asText()}"></td>
+                    <td th:text="${item.path('active').asBoolean() ? 'Активен' : 'Отключен'}"></td>
+                </tr>
+                <tr th:case="'SERVICES'">
+                    <td><strong th:text="${item.path('hotel').asText()}"></strong><br><span th:text="${item.path('city').asText()}"></span></td>
+                    <td th:text="${item.path('name').asText()}"></td>
+                    <td><form class="actions" th:action="@{/admin/mobile/services/{hotel}/{id}(hotel=${item.path('hotelId').asText()},id=${item.path('id').asText()})}" method="post">
+                        <label th:text="|Цена, ${item.path('currency').asText()}|"></label>
+                        <input class="form-control w-auto" aria-label="Цена" name="price" type="number" min="0" step="0.01"
+                               th:value="${item.path('amount').asLong() / 100.0}" required>
+                        <label>Доступность<select name="active" class="form-select">
+                            <option value="true">Доступна</option>
+                            <option value="false" th:selected="${!item.path('active').asBoolean()}">Скрыта</option>
+                        </select></label>
+                        <button class="btn btn-outline-dark">Сохранить</button>
+                    </form></td>
+                </tr>
+            </th:block>
+            </tbody>
+        </table>
+    </div>
+    <nav class="actions mt-3" aria-label="Страницы результатов">
+        <a th:if="${offset > 0}" th:href="@{/admin/mobile(section=${section},q=${query},offset=${T(java.lang.Math).max(offset - 20, 0)})}">Назад</a>
+        <span th:if="${total > 0}" th:text="|Найдено ${total}|"></span>
+        <a th:if="${offset + 20 < total}" th:href="@{/admin/mobile(section=${section},q=${query},offset=${offset + 20})}">Далее</a>
+    </nav>
+</main>
+</html>

@@ -1,21 +1,23 @@
 \set ON_ERROR_STOP on
 -- Начальная миграция v1. Запускается только внутри отдельной базы проекта.
 DO $$ BEGIN
-    IF current_database() <> 'hotel_booking_web' AND
-       current_database() !~ '^hotel_booking_web_test_[0-9a-f]{8}$' THEN
-        RAISE EXCEPTION 'Схема предназначена только для базы hotel_booking_web';
+    IF NOT COALESCE(
+        (current_schema() = 'public' AND (current_database() = 'hotel_booking_web' OR
+         current_database() ~ '^hotel_booking_web_test_[0-9a-f]{8}$')) OR
+        (current_schema() = 'web_hotel' AND current_database() = 'hotel_coursework'), false) THEN
+        RAISE EXCEPTION 'Выберите базу гостиницы или схему web_hotel общей базы hotel_coursework';
     END IF;
     IF current_setting('server_version_num')::integer < 180000 THEN
         RAISE EXCEPTION 'Требуется PostgreSQL 18 или новее';
     END IF;
 END $$;
-SELECT COALESCE(obj_description('public'::regnamespace, 'pg_namespace') =
+SELECT COALESCE(obj_description(to_regnamespace(current_schema()::text), 'pg_namespace') =
     'hotel_booking_web:schema:v1', false) AS initialized \gset
 \if :initialized
     \echo 'Схема v1 уже установлена; данные сохранены.'
 \else
 BEGIN;
-SET LOCAL search_path = public, pg_catalog;
+SELECT set_config('search_path', format('%I, pg_catalog, public', current_schema()), true);
 CREATE EXTENSION IF NOT EXISTS btree_gist;
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
@@ -508,13 +510,15 @@ COMMENT ON COLUMN stays.room_id IS 'Согласован с бронью сос�
 COMMENT ON COLUMN rooms.in_service_from IS 'Сохраняется для расчета исторической емкости фонда.';
 COMMENT ON CONSTRAINT bookings_no_overlap ON bookings IS 'Запрет конкурентных пересечений активных броней одного номера.';
 COMMENT ON INDEX stays_one_active_room IS 'Не более одного незавершенного проживания в физическом номере.';
-COMMENT ON SCHEMA public IS 'hotel_booking_web:schema:v1';
+DO $$ BEGIN
+    EXECUTE format('COMMENT ON SCHEMA %I IS %L', current_schema(), 'hotel_booking_web:schema:v1');
+END $$;
 COMMIT;
 \endif
 -- Проверяем наличие всех объектов даже при повторном запуске.
 DO $$ DECLARE actual_count integer; BEGIN
     SELECT count(*) INTO actual_count FROM information_schema.tables
-    WHERE table_schema = 'public' AND table_type = 'BASE TABLE'
+    WHERE table_schema = current_schema() AND table_type = 'BASE TABLE'
       AND table_name IN ('roles','users','room_types','amenities','room_type_amenities',
                         'rooms','bookings','stays','cleaning_tasks','email_notifications');
     IF actual_count <> 10 OR NOT EXISTS

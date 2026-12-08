@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Администрирование Android', ~{::main})}">
+<main class="panel auth-panel">
+    <h1>Администрирование Android</h1>
+    <p>Войдите под администратором мобильного проекта, чтобы открыть его брони, номера, клиентов и услуги.</p>
+    <p th:if="${connectionError != null}" th:text="${connectionError}" class="alert alert-danger" role="alert"></p>
+    <form class="field-stack" th:action="@{/admin/mobile/connect}" method="post">
+        <label>Электронная почта<input type="email" name="email" class="form-control" autocomplete="username" required></label>
+        <label>Пароль<input type="password" name="password" class="form-control" autocomplete="current-password" maxlength="128" required></label>
+        <button type="submit" class="btn btn-primary">Подключиться</button>
+    </form>
+</main>
+</html>
