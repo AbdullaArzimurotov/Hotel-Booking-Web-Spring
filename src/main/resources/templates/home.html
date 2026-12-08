@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: page('Бронирование номеров', ~{::main})}">
+<main>
+    <section class="hotel-hero">
+        <div class="hero-copy">
+            <h1>Бронирование номеров</h1>
+            <p>Укажите даты заезда и выезда, чтобы увидеть свободные номера и стоимость проживания.</p>
+            <a class="btn btn-primary" th:href="@{/rooms}">Найти номер</a>
+        </div>
+        <div class="hero-photo" aria-hidden="true"></div>
+    </section>
+    <section sec:authorize="isAnonymous()" class="account-prompt">
+        <div>
+            <h2>Планируете поездку?</h2>
+            <p>В личном кабинете доступны подтверждения бронирований и история проживаний.</p>
+        </div>
+        <a class="btn btn-outline-dark" th:href="@{/register}">Создать аккаунт</a>
+    </section>
+</main>
+</html>

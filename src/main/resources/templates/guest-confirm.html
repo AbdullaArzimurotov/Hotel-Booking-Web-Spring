@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Подтверждение брони', ~{::main})}">
+<main class="auth-panel panel">
+    <h1>Подтвердите бронь</h1>
+    <dl class="summary-list">
+        <dt>Номер</dt><dd th:text="|${offer.number()} · ${offer.type()}|"></dd>
+        <dt>Заезд</dt><dd th:text="${booking.checkIn()}"></dd>
+        <dt>Выезд</dt><dd th:text="${booking.checkOut()}"></dd>
+        <dt>Гостей</dt><dd th:text="${booking.guestCount()}"></dd>
+        <dt>Тариф</dt><dd th:text="|${offer.nightlyPrice()} ₽ за ночь|"></dd>
+    </dl>
+    <form th:action="@{/guest/bookings}" method="post">
+        <input type="hidden" name="roomNumber" th:value="${booking.roomNumber()}">
+        <input type="hidden" name="checkIn" th:value="${booking.checkIn()}">
+        <input type="hidden" name="checkOut" th:value="${booking.checkOut()}">
+        <input type="hidden" name="guestCount" th:value="${booking.guestCount()}">
+        <input type="hidden" name="requestKey" th:value="${booking.requestKey()}">
+        <button class="btn btn-primary" type="submit">Забронировать</button>
+    </form>
+</main>
+</html>

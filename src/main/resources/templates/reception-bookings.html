@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Бронирования', ~{::main})}">
+<main>
+    <h1>Бронирования</h1>
+    <details class="panel editor mb-4">
+        <summary>Оформить бронь для гостя</summary>
+        <form class="row g-3 align-items-end mt-1" th:action="@{/reception/bookings}" method="post">
+            <input type="hidden" name="requestKey" th:value="${requestKey}">
+            <label class="col-md-4">Гость<select class="form-select" name="guestId" required>
+                <option value="">Выберите гостя</option>
+                <option th:each="guest : ${guests}" th:value="${guest.id()}" th:text="|${guest.fullName()} · ${guest.email()}|"></option>
+            </select></label>
+            <label class="col-md-2">Номер<select class="form-select" name="roomNumber" required>
+                <option th:each="r : ${rooms}" th:if="${r.operationalStatus() == 'AVAILABLE'}" th:value="${r.number()}" th:text="${r.number()}"></option>
+            </select></label>
+            <label class="col-md-2">Заезд<input class="form-control" name="checkIn" type="date" th:min="${today}" th:value="${today}" required></label>
+            <label class="col-md-2">Выезд<input class="form-control" name="checkOut" type="date" th:min="${tomorrow}" th:value="${tomorrow}" required></label>
+            <label class="col-md-2">Гостей<input class="form-control" name="guestCount" type="number" min="1" max="32767" value="1" required></label>
+            <div class="col"><button class="btn btn-primary">Забронировать</button></div>
+        </form>
+    </details>
+    <div th:replace="~{booking-table :: rows(${bookings}, true, ${today})}"></div>
+</main>
+</html>

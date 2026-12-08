@@ -24,6 +24,10 @@ hs_err_pid*
 replay_pid*
 
 # Local files and credentials
+.idea/
+*.iml
+/target/
+/.local/
 .DS_Store
 __pycache__/
 *.py[cod]

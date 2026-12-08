@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Номерной фонд', ~{::main})}">
+<main>
+    <h1>Номерной фонд</h1>
+    <details class="panel editor mb-3">
+        <summary>Добавить номер</summary>
+        <form th:replace="~{reception-rooms :: editor(null, ${types}, ${today})}"></form>
+    </details>
+    <details class="panel editor mb-3" th:each="room : ${rooms}">
+        <summary><span th:text="|Номер ${room.number()}|"></span>
+            <small th:text="|${room.typeName()} · ${#messages.msg('room.' + room.operationalStatus())} · ${#messages.msg('room.' + room.cleaningState())}|"></small>
+        </summary>
+        <form th:replace="~{reception-rooms :: editor(${room}, ${types}, ${today})}"></form>
+    </details>
+</main>
+<form th:fragment="editor(room, types, today)" th:action="@{/reception/rooms}" class="row g-3 align-items-end mt-1" method="post">
+    <input th:if="${room != null}" type="hidden" name="id" th:value="${room.id()}">
+    <label class="col-md-2">Номер<input class="form-control" name="number" required maxlength="12" th:value="${room?.number()}"></label>
+    <label class="col-md-3">Тип<select class="form-select" name="roomTypeId" required>
+        <option th:each="t : ${types}" th:value="${t.id()}" th:text="${t.name()}"
+                th:selected="${room != null and t.id() == room.roomTypeId()}"></option>
+    </select></label>
+    <label class="col-md-2">Учет с<input class="form-control" name="inServiceFrom" type="date" required th:value="${room != null ? room.inServiceFrom() : today}"></label>
+    <label class="col-md-3">Состояние<select class="form-select" name="operationalStatus">
+        <option value="AVAILABLE">Доступен</option>
+        <option value="MAINTENANCE" th:selected="${room != null and room.operationalStatus() == 'MAINTENANCE'}">Ремонт</option>
+    </select></label>
+    <div class="col-md-2"><button class="btn btn-outline-dark">Сохранить</button></div>
+</form>
+</html>

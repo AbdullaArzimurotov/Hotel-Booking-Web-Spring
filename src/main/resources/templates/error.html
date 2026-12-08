@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Ошибка', ~{::main})}">
+<main class="auth-panel panel">
+    <h1 th:switch="${status}">
+        <span th:case="403">Доступ запрещен</span>
+        <span th:case="404">Запись не найдена</span>
+        <span th:case="409">Операция не выполнена</span>
+        <span th:case="*">Возникла ошибка</span>
+    </h1>
+    <p th:text="${message != null and !#strings.isEmpty(message) ? message : 'Вернитесь на главную страницу или повторите запрос.'}"></p>
+    <ul th:if="${fields != null and !fields.isEmpty()}">
+        <li th:each="field : ${fields}" th:text="|${field.field} — ${field.message}|"></li>
+    </ul>
+    <a class="btn btn-primary" th:href="@{/}">На главную</a>
+</main>
+</html>

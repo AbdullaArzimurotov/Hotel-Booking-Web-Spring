@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: page('Свободные номера', ~{::main})}">
+<main>
+    <h1>Свободные номера</h1>
+    <form class="panel row g-3 align-items-end" th:action="@{/rooms}" method="get">
+        <label class="col-md-3">Заезд
+            <input class="form-control" type="date" name="checkIn" th:min="${today}" th:value="${from}" required>
+        </label>
+        <label class="col-md-3">Выезд
+            <input class="form-control" type="date" name="checkOut" th:min="${today.plusDays(1)}" th:value="${to}" required>
+        </label>
+        <label class="col-md-3">Гостей
+            <input class="form-control" type="number" name="guestCount" min="1" max="32767" th:value="${guests}" required>
+        </label>
+        <div class="col-md-3"><button class="btn btn-primary w-100" type="submit">Найти номера</button></div>
+    </form>
+    <p th:if="${searchError != null}" class="alert alert-danger mt-3" role="alert" th:text="${searchError}"></p>
+    <div th:if="${results != null}" class="mt-4">
+        <p th:if="${results.isEmpty()}" class="panel">Свободных номеров нет. Выберите другие даты либо измените число гостей.</p>
+        <div class="row g-3">
+            <article th:each="room : ${results}" class="col-md-6">
+                <div class="panel room-card h-100">
+                    <div class="room-number">Номер <strong th:text="${room.number()}"></strong></div>
+                    <h2 th:text="${room.type()}"></h2>
+                    <p th:text="|Вместимость до ${room.capacity()} чел.|"></p>
+                    <p class="room-price"><strong th:text="${room.nightlyPrice()}"></strong> ₽ за ночь</p>
+                    <a class="btn btn-outline-dark" sec:authorize="isAnonymous() or hasRole('GUEST')"
+                       th:href="@{/guest/bookings/new(roomNumber=${room.number()},checkIn=${from},checkOut=${to},guestCount=${guests})}">Выбрать</a>
+                </div>
+            </article>
+        </div>
+    </div>
+</main>
+</html>

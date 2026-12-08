@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Загрузка и выручка', ~{::main})}">
+<main>
+    <h1>Загрузка и выручка</h1>
+    <form class="panel row g-3 align-items-end" th:action="@{/management/report}" method="get">
+        <label class="col-md-3">С<input class="form-control" name="from" type="date" th:value="${report.from()}" th:max="${today}" required></label>
+        <label class="col-md-3">По<input class="form-control" name="to" type="date" th:value="${report.to()}" th:max="${today}" required></label>
+        <div class="col-md-3"><button class="btn btn-primary">Показать отчет</button></div>
+        <div class="col-md-3"><a class="btn btn-outline-dark" th:href="@{/management/report.xlsx(snapshot=${report.token()})}">Скачать XLSX</a></div>
+    </form>
+    <div class="metric-grid mt-4">
+        <section class="panel metric"><h2>Загрузка</h2>
+            <strong th:text="${report.total().occupancyPercent() != null ? report.total().occupancyPercent() + ' %' : 'Не рассчитывается'}"></strong>
+        </section>
+        <section class="panel metric"><h2>Начислено</h2><strong th:text="|${report.total().finalizedRevenueRub()} ₽|"></strong></section>
+        <section class="panel metric"><h2>Предварительно</h2><strong th:text="|${report.total().provisionalAmountRub()} ₽|"></strong></section>
+    </div>
+    <div class="panel table-responsive table-panel mt-4">
+        <table class="table align-middle">
+            <thead><tr><th scope="col">Дата</th><th scope="col">Номеро-ночи фонда</th><th scope="col">Занятые ночи</th>
+                <th scope="col">Загрузка</th><th scope="col">Начислено, ₽</th><th scope="col">Предварительно, ₽</th></tr></thead>
+            <tbody>
+                <th:block th:each="day : ${report.days()}"><tr th:replace="~{report :: day(${day})}"></tr></th:block>
+            </tbody>
+            <tfoot><tr th:replace="~{report :: day(${report.total()})}"></tr></tfoot>
+        </table>
+    </div>
+</main>
+<tr th:fragment="day(d)">
+    <th scope="row" th:text="${d.day() ?: 'Итого'}"></th>
+    <td th:text="${d.roomNights()}"></td><td th:text="${d.occupiedNights()}"></td>
+    <td th:text="${d.occupancyPercent() != null ? d.occupancyPercent() + ' %' : 'Не рассчитывается'}"></td>
+    <td th:text="${d.finalizedRevenueRub()}"></td><td th:text="${d.provisionalAmountRub()}"></td>
+</tr>
+</html>

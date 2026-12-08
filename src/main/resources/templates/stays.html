@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Проживания', ~{::main})}">
+<main>
+    <h1 th:text="${reception == true ? 'Проживания' : 'Мои проживания'}"></h1>
+    <p th:if="${stays.isEmpty()}" class="panel">Проживаний пока нет.</p>
+    <div th:unless="${stays.isEmpty()}" class="panel table-responsive table-panel">
+        <table class="table align-middle">
+            <thead><tr>
+                <th scope="col">Бронь</th><th scope="col">Номер</th><th scope="col">Заезд</th><th scope="col">Выезд</th>
+                <th scope="col">Статус</th><th scope="col">Начисление, ₽</th><th th:if="${reception == true}" scope="col">Действия</th>
+            </tr></thead>
+            <tbody><tr th:each="s : ${stays}" th:attr="data-stay-id=${s.id()},data-stay-booking=${s.bookingId()}">
+                <td class="booking-ref" th:text="${s.reference()}"></td><td th:text="${s.roomNumber()}"></td><td th:text="${s.checkInDate()}"></td>
+                <td th:text="${s.checkOutDate() ?: '—'}"></td><td th:text="${#messages.msg('stay.' + s.status())}"></td>
+                <td th:text="${s.finalAmount() != null ? s.finalAmount() : s.preliminaryAmount() + ' предварительно'}"></td>
+                <td th:if="${reception == true}">
+                    <div class="actions" th:if="${s.status() == 'ACTIVE'}">
+                        <form class="actions" th:action="@{/reception/stays/{id}/extend(id=${s.id()})}" method="post">
+                            <label class="visually-hidden" th:for="|extend-${s.id()}|">Новая дата выезда</label>
+                            <input class="form-control form-control-sm date-input" name="checkOut" type="date"
+                                   th:id="|extend-${s.id()}|" th:min="${today.plusDays(1)}" required>
+                            <button class="btn btn-outline-dark btn-sm">Продлить</button>
+                        </form>
+                        <form th:action="@{/reception/stays/{id}/check-out(id=${s.id()})}" method="post">
+                            <button class="btn btn-primary btn-sm">Оформить выезд</button>
+                        </form>
+                    </div>
+                </td>
+            </tr></tbody>
+        </table>
+    </div>
+</main>
+</html>

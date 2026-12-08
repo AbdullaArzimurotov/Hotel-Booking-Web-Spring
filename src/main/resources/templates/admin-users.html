@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Пользователи', ~{::main})}">
+<main>
+    <h1>Пользователи</h1>
+    <details class="panel editor mb-4">
+        <summary>Добавить пользователя</summary>
+        <form class="row g-3 align-items-end mt-1" th:action="@{/admin/users}" method="post">
+            <label class="col-md-3">Имя и фамилия<input class="form-control" name="fullName" maxlength="160" required></label>
+            <label class="col-md-3">Электронная почта<input class="form-control" name="email" type="email" maxlength="254" required></label>
+            <label class="col-md-3">Пароль<input class="form-control" name="password" type="password" required minlength="8" maxlength="72" autocomplete="new-password"></label>
+            <label class="col-md-3">Роль<select class="form-select" name="role" required>
+                <option th:each="r : ${roles}" th:value="${r.code()}" th:text="${r.name()}" th:selected="${r.code() == 'GUEST'}"></option>
+            </select></label>
+            <div class="col-12"><button class="btn btn-primary">Создать</button></div>
+        </form>
+    </details>
+    <section th:each="user : ${accounts}" class="panel editor mb-3">
+        <h2 class="h5" th:text="${user.email()}"></h2>
+        <form class="row g-3 align-items-end" th:action="@{/admin/users/{id}(id=${user.id()})}" method="post">
+            <label class="col-md-4">Имя и фамилия<input class="form-control" name="fullName" required maxlength="160" th:value="${user.fullName()}"></label>
+            <label class="col-md-4">Роль<select class="form-select" name="role">
+                <option th:each="r : ${roles}" th:value="${r.code()}" th:text="${r.name()}" th:selected="${r.code() == user.role()}"></option>
+            </select></label>
+            <label class="col-md-2">Доступ<select class="form-select" name="enabled">
+                <option value="true" th:selected="${user.enabled()}">Активен</option>
+                <option value="false" th:selected="${!user.enabled()}">Отключен</option>
+            </select></label>
+            <div class="col-md-2"><button class="btn btn-outline-dark">Сохранить</button></div>
+        </form>
+    </section>
+</main>
+</html>

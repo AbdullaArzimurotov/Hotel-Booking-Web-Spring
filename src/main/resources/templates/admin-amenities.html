@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Удобства', ~{::main})}">
+<main>
+    <h1>Удобства</h1>
+    <details class="panel editor mb-3">
+        <summary>Добавить удобство</summary>
+        <form th:replace="~{admin-amenities :: editor(null)}"></form>
+    </details>
+    <section class="panel editor mb-3" th:each="amenity : ${amenities}">
+        <form th:replace="~{admin-amenities :: editor(${amenity})}"></form>
+    </section>
+</main>
+<form th:fragment="editor(item)" th:action="@{/admin/amenities}" class="row g-3 align-items-end" method="post">
+    <input th:if="${item != null}" type="hidden" name="id" th:value="${item.id()}">
+    <label class="col-md-3">Код<input class="form-control" name="code" maxlength="40" required th:value="${item?.code()}"></label>
+    <label class="col-md-6">Название<input class="form-control" name="name" maxlength="120" required th:value="${item?.name()}"></label>
+    <div class="col-md-3"><button class="btn btn-outline-dark">Сохранить</button></div>
+</form>
+</html>

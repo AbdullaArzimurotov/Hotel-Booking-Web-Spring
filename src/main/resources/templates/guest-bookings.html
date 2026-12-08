@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Мои бронирования', ~{::main})}">
+<main>
+    <div class="section-heading">
+        <h1>Мои бронирования</h1>
+        <a class="btn btn-primary" th:href="@{/rooms}">Найти номер</a>
+    </div>
+    <div th:replace="~{booking-table :: rows(${bookings}, false, null)}"></div>
+</main>
+</html>

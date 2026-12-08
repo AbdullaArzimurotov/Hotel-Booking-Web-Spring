@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:fragment="page(title, content)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title + ' | Гостиница'}">Гостиница</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.8/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/hotel.css}">
+</head>
+<body>
+<a class="skip-link" href="#content">Перейти к содержимому</a>
+<header class="site-header">
+    <nav class="container header-content" aria-label="Основная навигация">
+        <a class="brand" th:href="@{/}"><span class="brand-icon" aria-hidden="true">Г</span> Гостиница</a>
+        <div class="site-links">
+            <a th:href="@{/rooms}">Найти номер</a>
+            <a sec:authorize="hasRole('GUEST')" th:href="@{/guest/bookings}">Мои брони</a>
+            <a sec:authorize="hasRole('GUEST')" th:href="@{/guest/stays}">Мои проживания</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/users}">Пользователи</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/room-types}">Типы номеров</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/amenities}">Удобства</a>
+            <a sec:authorize="hasRole('RECEPTIONIST')" th:href="@{/reception/bookings}">Брони</a>
+            <a sec:authorize="hasRole('RECEPTIONIST')" th:href="@{/reception/rooms}">Номерной фонд</a>
+            <a sec:authorize="hasRole('RECEPTIONIST')" th:href="@{/reception/stays}">Проживания</a>
+            <a sec:authorize="hasRole('CLEANER')" th:href="@{/cleaning/tasks}">Задания на уборку</a>
+            <a sec:authorize="hasRole('MANAGER')" th:href="@{/management/report}">Отчет</a>
+            <a class="btn btn-outline-dark btn-sm" sec:authorize="isAnonymous()" th:href="@{/login}">Войти</a>
+            <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
+                <button class="btn btn-outline-dark btn-sm" type="submit">Выйти</button>
+            </form>
+        </div>
+    </nav>
+</header>
+<div id="content" class="container page-content" tabindex="-1">
+    <p th:if="${notice != null}" class="alert alert-success" role="status" th:text="${notice}"></p>
+    <main th:replace="${content}"></main>
+</div>
+<footer class="container site-footer">Гостиница</footer>
+</body>
+</html>

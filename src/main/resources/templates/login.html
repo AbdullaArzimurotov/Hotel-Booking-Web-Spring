@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Вход', ~{::main})}">
+<main class="auth-panel panel">
+    <h1>Вход в гостиницу</h1>
+    <p th:if="${param.registered != null}" class="alert alert-success" role="status">Аккаунт создан. Войдите по email и паролю.</p>
+    <p th:if="${param.error != null}" class="alert alert-danger" role="alert">Проверьте email и пароль или обратитесь к администратору.</p>
+    <form class="field-stack" th:action="@{/login}" method="post">
+        <label>Электронная почта
+            <input class="form-control" type="email" name="username" autocomplete="username" maxlength="254" required>
+        </label>
+        <label>Пароль
+            <input class="form-control" type="password" name="password" autocomplete="current-password" required>
+        </label>
+        <button class="btn btn-primary" type="submit">Войти</button>
+    </form>
+    <p class="mt-3 mb-0"><a th:href="@{/register}">Зарегистрироваться</a></p>
+</main>
+</html>

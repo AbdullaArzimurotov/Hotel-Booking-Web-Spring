@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<div th:fragment="rows(bookings, staff, date)">
+    <p th:if="${bookings.isEmpty()}" class="panel">Бронирований пока нет.</p>
+    <div th:unless="${bookings.isEmpty()}" class="panel table-responsive table-panel">
+        <table class="table align-middle">
+            <thead><tr>
+                <th scope="col">Бронь</th><th th:if="${staff}" scope="col">Гость</th><th scope="col">Номер</th>
+                <th scope="col">Заезд</th><th scope="col">Выезд</th><th scope="col">Гостей</th>
+                <th scope="col">Статус</th><th scope="col">Сумма, ₽</th><th th:if="${staff}" scope="col">Действия</th>
+            </tr></thead>
+            <tbody><tr th:each="b : ${bookings}" th:attr="data-booking-id=${b.id()}">
+                <td class="booking-ref" th:text="${b.reference()}"></td>
+                <td th:if="${staff}" th:text="${b.guestName()}"></td>
+                <td th:text="${b.roomNumber()}"></td><td th:text="${b.checkIn()}"></td><td th:text="${b.checkOut()}"></td>
+                <td th:text="${b.guestCount()}"></td>
+                <td th:text="${#messages.msg('booking.' + b.status())}"></td><td th:text="${b.plannedAmount()}"></td>
+                <td th:if="${staff}">
+                    <div class="actions" th:if="${b.status() == 'CONFIRMED'}">
+                        <form th:if="${b.checkIn().equals(date)}" th:action="@{/reception/bookings/{id}/check-in(id=${b.id()})}" method="post">
+                            <button class="btn btn-primary btn-sm">Заселить</button>
+                        </form>
+                        <form th:action="@{/reception/bookings/{id}/cancel(id=${b.id()})}" method="post">
+                            <button class="btn btn-outline-dark btn-sm">Отменить</button>
+                        </form>
+                    </div>
+                </td>
+            </tr></tbody>
+        </table>
+    </div>
+</div>
+</html>

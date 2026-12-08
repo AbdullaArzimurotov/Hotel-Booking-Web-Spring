@@ -1,0 +1,42 @@
+server:
+  address: ${HOTEL_BIND:127.0.0.1}
+  port: ${HOTEL_PORT:8080}
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        same-site: lax
+spring:
+  application:
+    name: hotel-booking-web
+  web:
+    locale: ru
+    locale-resolver: fixed
+  datasource:
+    url: ${HOTEL_DB_URL:jdbc:postgresql://127.0.0.1:55432/hotel_booking_web}
+    username: ${HOTEL_DB_USER:hotel}
+    password: ${HOTEL_DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  mail:
+    host: ${HOTEL_SMTP_HOST:127.0.0.1}
+    port: ${HOTEL_SMTP_PORT:3025}
+    username: ${HOTEL_SMTP_USER:}
+    password: ${HOTEL_SMTP_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${HOTEL_SMTP_AUTH:false}
+      mail.smtp.starttls.enable: ${HOTEL_SMTP_TLS:false}
+      mail.smtp.starttls.required: ${HOTEL_SMTP_TLS:false}
+      mail.smtp.connectiontimeout: 3000
+      mail.smtp.timeout: 3000
+      mail.smtp.writetimeout: 3000
+hotel:
+  admin-email: ${HOTEL_ADMIN_EMAIL:}
+  admin-password: ${HOTEL_ADMIN_PASSWORD:}
+  mail:
+    enabled: ${HOTEL_MAIL_ENABLED:false}
+    from: ${HOTEL_MAIL_FROM:hotel@example.invalid}
+    delay-ms: ${HOTEL_MAIL_DELAY_MS:10000}
+    max-attempts: ${HOTEL_MAIL_MAX_ATTEMPTS:5}

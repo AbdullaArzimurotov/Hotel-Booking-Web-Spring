@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Типы номеров', ~{::main})}">
+<main>
+    <div class="section-heading">
+        <h1>Типы номеров</h1>
+        <a class="btn btn-outline-dark" th:href="@{/admin/amenities}">Удобства</a>
+    </div>
+    <details class="panel editor mb-3">
+        <summary>Добавить тип номера</summary>
+        <div th:replace="~{admin-type-form :: edit(null, ${amenities})}"></div>
+    </details>
+    <details th:each="type : ${types}" class="panel editor mb-3">
+        <summary><span th:text="${type.name()}"></span> <small th:text="|${type.capacity()} чел. · ${type.basePrice()} ₽|"></small></summary>
+        <div th:replace="~{admin-type-form :: edit(${type}, ${amenities})}"></div>
+    </details>
+</main>
+</html>

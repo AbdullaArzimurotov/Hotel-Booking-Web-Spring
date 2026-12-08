@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Уборка', ~{::main})}">
+<main>
+    <h1>Задания на уборку</h1>
+    <p th:if="${tasks.isEmpty()}" class="panel">Ожидающих заданий нет.</p>
+    <div class="row g-3">
+        <section th:each="task : ${tasks}" class="col-md-6" th:attr="data-room=${task.roomNumber()}">
+            <div class="panel">
+                <h2 th:text="|Номер ${task.roomNumber()}|"></h2>
+                <p th:text="${#messages.msg('room.' + task.operationalStatus())}"></p>
+                <form th:action="@{/cleaning/tasks/{id}/complete(id=${task.id()})}" method="post">
+                    <button class="btn btn-primary">Уборка выполнена</button>
+                </form>
+            </div>
+        </section>
+    </div>
+</main>
+</html>
