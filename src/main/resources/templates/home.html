@@ -37,7 +37,7 @@
                 </select>
             </div>
             <div class="col-md-1 d-grid">
-                <button class="hb-btn hb-btn-primary" type="submit" th:aria-label="#{web.find}"><i class="bi bi-search"></i></button>
+                <button class="hb-btn hb-btn-primary" type="submit" th:aria-label="#{web.find}"><i class="bi bi-search" aria-hidden="true"></i><span th:text="#{web.find}"></span></button>
             </div>
         </div>
     </form>
@@ -45,7 +45,6 @@
 <section class="hb-band">
     <div class="container">
         <div class="hb-stat-grid">
-            <div class="hb-stat hb-fade-up"><strong>Aura</strong><span>Hotel</span></div>
             <div class="hb-stat hb-fade-up"><strong th:text="${roomCount}">0</strong><span th:text="#{web.inventory}"></span></div>
             <div class="hb-stat hb-fade-up"><strong th:text="${types.size()}">0</strong><span th:text="#{web.types}"></span></div>
             <div class="hb-stat hb-fade-up"><strong>24/7</strong><span th:text="#{web.online}"></span></div>

@@ -35,7 +35,6 @@
             </div>
             <div class="col-lg-1"><label for="guestCount" th:text="#{web.guests}"></label>
                 <input id="guestCount" name="guestCount" type="number" min="1" max="32767" class="form-control" th:value="${filters.guestCount()}" required></div>
-            <div class="col-lg-2 d-grid"><button class="hb-btn hb-btn-primary" type="submit" th:text="#{web.find}"></button></div>
             <div class="col-md-3"><label for="minPrice" th:text="#{web.priceMin}"></label>
                 <input id="minPrice" name="minPrice" type="number" min="0" step="0.01" class="form-control" th:value="${filters.minPrice()}"></div>
             <div class="col-md-3"><label for="maxPrice" th:text="#{web.priceMax}"></label>
@@ -44,6 +43,7 @@
                 <input id="checkIn" name="checkIn" type="date" class="form-control" th:min="${today}" th:value="${filters.checkIn()}" required></div>
             <div class="col-md-3"><label for="checkOut" th:text="#{web.checkOut}"></label>
                 <input id="checkOut" name="checkOut" type="date" class="form-control" th:min="${today.plusDays(1)}" th:value="${filters.checkOut()}" required></div>
+            <div class="col-lg-2 d-grid"><button class="hb-btn hb-btn-primary" type="submit" th:text="#{web.find}"></button></div>
         </div>
     </form>
     <div th:if="${searchError != null}" class="alert alert-danger" role="alert" th:text="${searchError}"></div>

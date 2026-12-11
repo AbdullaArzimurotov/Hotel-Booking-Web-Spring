@@ -423,7 +423,7 @@ body {
 }
 
 [data-bs-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator {
-    filter: invert(1);
+    filter: none;
 }
 
 [data-bs-theme="dark"] .page-link {

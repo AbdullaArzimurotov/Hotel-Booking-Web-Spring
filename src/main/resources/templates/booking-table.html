@@ -2,20 +2,20 @@
 <html lang="ru" xmlns:th="http://www.thymeleaf.org">
 <div th:fragment="rows(bookings, staff, date)">
     <p th:if="${bookings.isEmpty()}" class="panel">Бронирований пока нет.</p>
-    <div th:unless="${bookings.isEmpty()}" class="panel table-responsive table-panel">
+    <div th:unless="${bookings.isEmpty()}" class="panel table-responsive table-panel booking-list">
         <table class="table align-middle">
             <thead><tr>
-                <th scope="col">Бронь</th><th th:if="${staff}" scope="col">Гость</th><th scope="col">Номер</th>
-                <th scope="col">Заезд</th><th scope="col">Выезд</th><th scope="col">Гостей</th>
-                <th scope="col">Статус</th><th scope="col">Сумма, ₽</th><th scope="col">Действия</th>
+                <th scope="col" th:text="#{web.refLabel}"></th><th th:if="${staff}" scope="col">Гость</th><th scope="col" th:text="#{web.guestLabel}"></th>
+                <th scope="col" th:text="#{web.room}"></th><th scope="col" th:text="#{web.checkIn}"></th><th scope="col" th:text="#{web.checkOut}"></th>
+                <th scope="col" th:text="#{web.guests}"></th><th scope="col" th:text="#{web.status}"></th><th scope="col" th:text="#{web.amount}"></th>
             </tr></thead>
             <tbody><tr th:each="b : ${bookings}" th:attr="data-booking-id=${b.id()}">
-                <td class="booking-ref" th:text="${b.reference()}"></td>
-                <td th:if="${staff}" th:text="${b.guestName()}"></td>
-                <td th:text="${b.roomNumber()}"></td><td th:text="${b.checkIn()}"></td><td th:text="${b.checkOut()}"></td>
-                <td th:text="${b.guestCount()}"></td>
-                <td th:text="${#messages.msg('booking.' + b.status())}"></td><td th:text="${b.plannedAmount()}"></td>
-                <td th:if="${staff}">
+                <td th:attr="data-label=#{web.refLabel}" class="booking-ref" th:text="${b.reference()}"></td>
+                <td th:attr="data-label=#{web.guestLabel}" th:if="${staff}" th:text="${b.guestName()}"></td>
+                <td th:attr="data-label=#{web.room}" th:text="${b.roomNumber()}"></td><td th:attr="data-label=#{web.checkIn}" th:text="${b.checkIn()}"></td><td th:attr="data-label=#{web.checkOut}" th:text="${b.checkOut()}"></td>
+                <td th:attr="data-label=#{web.guests}" th:text="${b.guestCount()}"></td>
+                <td th:attr="data-label=#{web.status}" th:text="${#messages.msg('booking.' + b.status())}"></td><td th:attr="data-label=#{web.amount}" th:text="|${#numbers.formatDecimal(b.plannedAmount(),1,2)} ₽|"></td>
+                <td th:attr="data-label=#{web.actions}" th:if="${staff}">
                     <a class="btn btn-outline-success btn-sm mb-1"
                        th:href="@{/reception/bookings/{id}/payments(id=${b.id()})}" th:text="#{web.receipt}"></a>
                     <div class="actions" th:if="${b.status() == 'CONFIRMED'}">
@@ -27,11 +27,11 @@
                         </form>
                     </div>
                 </td>
-                <td th:unless="${staff}">
+                <td th:attr="data-label=#{web.actions}" th:unless="${staff}">
                     <a class="btn btn-outline-success btn-sm mb-1"
                        th:href="@{/guest/bookings/{id}/confirmation.pdf(id=${b.id()})}">PDF</a>
                     <form th:if="${b.status() == 'CONFIRMED'}" th:action="@{/guest/bookings/{id}/cancel(id=${b.id()})}" method="post">
-                        <button class="btn btn-outline-dark btn-sm" type="submit">Отменить</button>
+                        <button class="btn btn-outline-dark btn-sm" type="submit" th:text="#{web.cancelBooking}"></button>
                     </form>
                 </td>
             </tr></tbody>
