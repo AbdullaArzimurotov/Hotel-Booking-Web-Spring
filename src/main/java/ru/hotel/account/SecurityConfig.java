@@ -35,10 +35,11 @@ class SecurityConfig {
                 && request.getHeader("Accept") != null && request.getHeader("Accept").contains("text/html")
                 && !request.getServletPath().startsWith("/api/"));
         http.authorizeHttpRequests(routes -> routes
-                        .requestMatchers("/", "/rooms", "/login", "/register", "/error",
-                                "/css/**", "/images/**", "/webjars/**", "/favicon.ico").permitAll()
+                        .requestMatchers("/", "/rooms", "/rooms/*", "/login", "/register", "/register/confirm", "/error",
+                                "/css/**", "/js/**", "/images/**", "/webjars/**", "/favicon.ico").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/rooms/availability").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/support/**").hasAnyRole("GUEST", "RECEPTIONIST")
                         .requestMatchers("/guest/**", "/api/v1/bookings/**", "/api/v1/bookings").hasRole("GUEST")
                         .requestMatchers("/reception/**").hasRole("RECEPTIONIST")
                         .requestMatchers("/cleaning/**").hasRole("CLEANER")
@@ -78,7 +79,8 @@ class SecurityConfig {
         @Override
         protected boolean shouldNotFilter(HttpServletRequest request) {
             String path = request.getServletPath();
-            return path.startsWith("/css/") || path.startsWith("/webjars/") || path.startsWith("/images/");
+            return path.startsWith("/css/") || path.startsWith("/js/")
+                    || path.startsWith("/webjars/") || path.startsWith("/images/");
         }
 
         @Override

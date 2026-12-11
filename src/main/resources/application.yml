@@ -29,6 +29,8 @@ spring:
     password: ${HOTEL_SMTP_PASSWORD:}
     properties:
       mail.smtp.auth: ${HOTEL_SMTP_AUTH:false}
+      mail.smtp.ssl.enable: ${HOTEL_SMTP_SSL:false}
+      mail.smtp.ssl.checkserveridentity: true
       mail.smtp.starttls.enable: ${HOTEL_SMTP_TLS:false}
       mail.smtp.starttls.required: ${HOTEL_SMTP_TLS:false}
       mail.smtp.connectiontimeout: 3000

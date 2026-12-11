@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{layout :: page(#{web.board}, ~{::main})}">
+<main>
+<h1 class="hb-section-title mb-3" th:text="#{web.board}"></h1>
+<div class="card h-100">
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <strong th:text="#{web.shifts}"></strong>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-sm btn-success" th:href="@{/reception/bookings}" th:text="#{web.bookings}"></a>
+            <a class="btn btn-sm btn-outline-primary" th:href="@{/reception/rooms}" th:text="#{web.inventory}"></a>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between mb-3">
+            <form method="get" th:action="@{/reception/calendar}" class="d-flex gap-2 align-items-center">
+                <label for="start" class="visually-hidden" th:text="#{web.date}"></label>
+                <input id="start" class="form-control" type="date" name="start" th:value="${start}" required>
+                <button class="btn btn-outline-primary" th:text="#{web.find}"></button>
+            </form>
+            <div class="d-flex flex-wrap gap-2">
+                <span class="badge room-available" th:text="#{web.ready}"></span>
+                <span class="badge room-reserved" th:text="#{web.reserved}"></span>
+                <span class="badge room-occupied" th:text="#{web.occupied}"></span>
+                <span class="badge room-cleaning" th:text="#{web.cleaningRoom}"></span>
+                <span class="badge room-maintenance" th:text="#{web.maintenance}"></span>
+            </div>
+        </div>
+        <div class="calendar table-responsive">
+            <table class="table table-bordered align-middle text-center mb-0">
+                <thead><tr><th th:text="#{web.room}"></th><th th:each="d : ${dates}" th:text="${#temporals.format(d,'dd.MM')}" scope="col"></th></tr></thead>
+                <tbody>
+                    <tr th:each="room : ${rooms}">
+                        <th th:text="${room}" scope="row"></th>
+                        <td th:each="cell : ${grid.get(room)}" th:attr="data-state=${cell.state()}">
+                            <span class="badge" th:classappend="|room-${cell.state()}|" th:switch="${cell.state()}">
+                                <th:block th:case="'available'" th:text="#{web.ready}"></th:block>
+                                <th:block th:case="'reserved'" th:text="#{web.reserved}"></th:block>
+                                <th:block th:case="'occupied'" th:text="#{web.occupied}"></th:block>
+                                <th:block th:case="'cleaning'" th:text="#{web.cleaningRoom}"></th:block>
+                                <th:block th:case="*" th:text="#{web.maintenance}"></th:block>
+                            </span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <nav class="mt-3 d-flex gap-2 flex-wrap" th:aria-label="#{web.board}">
+            <a class="btn btn-sm btn-outline-primary" th:href="@{/reception/calendar(start=${start.minusDays(14)})}" th:text="#{web.previous}"></a>
+            <a class="btn btn-sm btn-outline-primary" th:href="@{/reception/calendar(start=${start.plusDays(14)})}" th:text="#{web.nextDays}"></a>
+        </nav>
+    </div>
+</div>
+</main>
+</html>

@@ -1,18 +1,30 @@
 <!doctype html>
-<html lang="ru" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Уборка', ~{::main})}">
-<main>
-    <h1>Задания на уборку</h1>
-    <p th:if="${tasks.isEmpty()}" class="panel">Ожидающих заданий нет.</p>
-    <div class="row g-3">
-        <section th:each="task : ${tasks}" class="col-md-6" th:attr="data-room=${task.roomNumber()}">
-            <div class="panel">
-                <h2 th:text="|Номер ${task.roomNumber()}|"></h2>
-                <p th:text="${#messages.msg('room.' + task.operationalStatus())}"></p>
-                <form th:action="@{/cleaning/tasks/{id}/complete(id=${task.id()})}" method="post">
-                    <button class="btn btn-primary">Уборка выполнена</button>
-                </form>
-            </div>
-        </section>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{web.cleaning}, ~{::main})}">
+<main class="maid-container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h4 mb-0"><i class="bi bi-bucket"></i> <span th:text="#{web.cleaning}"></span></h1>
+        <span class="badge bg-primary" th:text="${tasks.size()}"></span>
     </div>
+    <div class="btn-group w-100 mb-3" role="group" th:aria-label="#{web.cleaning}">
+        <input type="radio" class="btn-check" name="task-filter" id="filter-all" value="all" data-task-filter checked>
+        <label class="btn btn-outline-primary" for="filter-all" th:text="#{web.cleanAll}"></label>
+        <input type="radio" class="btn-check" name="task-filter" id="filter-active" value="pending" data-task-filter>
+        <label class="btn btn-outline-primary" for="filter-active" th:text="#{web.cleanActive}"></label>
+        <input type="radio" class="btn-check" name="task-filter" id="filter-completed" value="done" data-task-filter>
+        <label class="btn btn-outline-primary" for="filter-completed" th:text="#{web.cleanDone}"></label>
+    </div>
+    <p th:if="${tasks.isEmpty() and completed.isEmpty()}" class="panel">Ожидающих заданий нет.</p>
+    <section th:each="task : ${tasks}" class="card maid-task-card p-3 mb-3" data-task-status="pending" th:attr="data-room=${task.roomNumber()}">
+        <h2 class="h5" th:text="|#{web.room} ${task.roomNumber()}|"></h2>
+        <p th:text="${#messages.msg('room.' + task.operationalStatus())}"></p>
+        <form th:action="@{/cleaning/tasks/{id}/complete(id=${task.id()})}" method="post">
+            <button class="btn btn-success w-100" th:text="#{web.cleanMark}"></button>
+        </form>
+    </section>
+    <section th:each="task : ${completed}" class="card maid-task-card completed p-3 mb-3" data-task-status="done"
+             th:attr="data-room=${task.roomNumber()}">
+        <h2 class="h5" th:text="|#{web.room} ${task.roomNumber()}|"></h2>
+        <span th:text="|#{web.cleanDone} · ${#temporals.format(task.completedAt(),'dd.MM.yyyy HH:mm')}|"></span>
+    </section>
 </main>
 </html>

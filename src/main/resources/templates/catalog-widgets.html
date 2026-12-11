@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<article th:fragment="card(card, filters, wide)" class="hb-fade-up" th:classappend="${wide} ? ' hb-hotel-card' : ' hb-room-card'">
+    <img th:src="@{/images/{image}(image=${card.image()})}" class="hb-card-img" th:alt="${card.type().name()}">
+    <div class="hb-card-body">
+        <div class="hb-pill-row mb-2">
+            <span class="hb-pill"><i class="bi bi-people"></i> <span th:text="${card.type().capacity()}"></span></span>
+            <span class="hb-pill hb-pill-warn" th:text="|${card.count()}/${card.stock()} #{web.available}|"></span>
+        </div>
+        <h5 th:text="${card.type().name()}"></h5>
+        <p class="text-secondary small">Aura Hotel</p>
+        <p th:if="${wide and !#strings.isEmpty(card.type().description())}" class="small"
+           th:text="${#strings.abbreviate(card.type().description(),130)}"></p>
+        <div class="d-flex justify-content-between align-items-center gap-2">
+            <span class="hb-price" th:text="|${#numbers.formatDecimal(card.type().basePrice(),1,2)} ₽|"></span>
+            <a th:href="@{/rooms/{id}(id=${card.type().id()},checkIn=${filters.checkIn()},checkOut=${filters.checkOut()},guestCount=${filters.guestCount()})}"
+               class="hb-btn" th:classappend="${wide} ? ' hb-btn-primary' : ' hb-btn-soft'"
+               th:text="${wide} ? #{web.choose} : #{web.view}"></a>
+        </div>
+    </div>
+</article>
+<div th:fragment="reviews(reviews)" class="row g-3 mt-2">
+    <div th:each="review : ${reviews}" class="col-md-6">
+        <article class="hb-panel p-3 h-100">
+            <div class="d-flex justify-content-between gap-2 mb-2">
+                <strong th:text="${review.author()}">Гость</strong>
+                <span class="hb-pill hb-pill-warn" th:text="|${review.rating()}/5 ★|"></span>
+            </div>
+            <p class="review-copy" th:text="${review.body()}"></p>
+            <div th:if="${review.reply() != null}" class="hb-panel p-3">
+                <strong>Aura Hotel</strong><p class="review-copy mb-0" th:text="${review.reply()}"></p>
+            </div>
+        </article>
+    </div>
+</div>
+</html>

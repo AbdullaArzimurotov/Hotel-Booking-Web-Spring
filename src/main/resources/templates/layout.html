@@ -1,42 +1,108 @@
 <!doctype html>
 <html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
-      th:fragment="page(title, content)">
+      th:lang="${#locale.language}" data-bs-theme="light" th:fragment="page(title, content)">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title th:text="${title + ' | Гостиница'}">Гостиница</title>
+    <title th:text="${title + ' | Aura Hotel'}">Aura Hotel</title>
+    <script th:src="@{/js/aura-theme.js}"></script>
+    <link rel="icon" th:href="@{/images/aura-mark.png}">
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.8/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/icons/bootstrap-icons.min.css}">
+    <link rel="stylesheet" th:href="@{/css/booking-site.css}">
+    <link rel="stylesheet" th:if="${webStaff}" th:href="@{/css/staff.css}">
     <link rel="stylesheet" th:href="@{/css/hotel.css}">
+    <script defer th:src="@{/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js}"></script>
+    <script defer th:src="@{/js/aura-site.js}"></script>
 </head>
-<body>
-<a class="skip-link" href="#content">Перейти к содержимому</a>
-<header class="site-header">
-    <nav class="container header-content" aria-label="Основная навигация">
-        <a class="brand" th:href="@{/}"><span class="brand-icon" aria-hidden="true">Г</span> Гостиница</a>
-        <div class="site-links">
-            <a th:href="@{/rooms}">Найти номер</a>
-            <a sec:authorize="hasRole('GUEST')" th:href="@{/guest/bookings}">Мои брони</a>
-            <a sec:authorize="hasRole('GUEST')" th:href="@{/guest/stays}">Мои проживания</a>
-            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/users}">Пользователи</a>
-            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/room-types}">Типы номеров</a>
-            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/amenities}">Удобства</a>
-            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/mobile}">Android</a>
-            <a sec:authorize="hasRole('RECEPTIONIST')" th:href="@{/reception/bookings}">Брони</a>
-            <a sec:authorize="hasRole('RECEPTIONIST')" th:href="@{/reception/rooms}">Номерной фонд</a>
-            <a sec:authorize="hasRole('RECEPTIONIST')" th:href="@{/reception/stays}">Проживания</a>
-            <a sec:authorize="hasRole('CLEANER')" th:href="@{/cleaning/tasks}">Задания на уборку</a>
-            <a sec:authorize="hasRole('MANAGER')" th:href="@{/management/report}">Отчет</a>
-            <a class="btn btn-outline-dark btn-sm" sec:authorize="isAnonymous()" th:href="@{/login}">Войти</a>
-            <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
-                <button class="btn btn-outline-dark btn-sm" type="submit">Выйти</button>
-            </form>
+<body th:classappend="${webRole}">
+<a class="skip-link" href="#content" th:text="#{web.skip}">Перейти к содержимому</a>
+<nav class="navbar navbar-expand-lg sticky-top hb-navbar" th:classappend="${webStaff} ? ' hb-staff-navbar'" th:aria-label="#{web.nav}">
+    <div class="container">
+        <a class="navbar-brand fw-bold" th:href="@{/}">
+            <span class="hb-brand-mark"><img th:src="@{/images/aura-mark.png}" alt="" width="31" height="22"></span> Aura Hotel
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                aria-controls="navbarNav" aria-expanded="false" th:aria-label="#{web.nav}">
+            <span class="navbar-toggler-icon bg-white rounded"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" th:href="@{/}" th:text="#{web.home}">Главная</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/rooms}" th:text="#{web.rooms}">Номера</a></li>
+            </ul>
+            <div class="d-flex flex-wrap align-items-center gap-3">
+                <div class="btn-group btn-group-sm" role="group" th:aria-label="#{web.language}">
+                    <a class="btn btn-outline-success" data-language="ru" href="?lang=ru" th:classappend="${#locale.language == 'ru'} ? 'active'">RU</a>
+                    <a class="btn btn-outline-success" data-language="uz" href="?lang=uz" th:classappend="${#locale.language == 'uz'} ? 'active'">O'Z</a>
+                </div>
+                <button class="hb-theme-toggle" type="button" id="themeToggle" th:title="#{web.theme}" th:aria-label="#{web.theme}">
+                    <i class="bi bi-moon-fill" id="themeIcon" aria-hidden="true"></i>
+                </button>
+                <div class="dropdown hb-admin-menu" sec:authorize="hasRole('ADMIN')">
+                    <button class="btn btn-outline-success btn-sm dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-stars"></i><span th:text="#{web.admin}">Администратор</span>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end">
+                        <a class="dropdown-item" th:href="@{/admin/users}" th:text="#{web.users}">Пользователи</a>
+                        <a class="dropdown-item" th:href="@{/admin/room-types}" th:text="#{web.types}">Типы номеров</a>
+                        <a class="dropdown-item" th:href="@{/admin/amenities}" th:text="#{web.amenities}">Удобства</a>
+                        <a class="dropdown-item" th:href="@{/admin/mobile}" th:text="#{web.services}">Услуги</a>
+                        <a class="dropdown-item" th:href="@{/admin/reviews}" th:text="#{web.reviews}">Отзывы</a>
+                    </div>
+                </div>
+                <div class="dropdown hb-admin-menu" sec:authorize="hasRole('RECEPTIONIST')">
+                    <button class="btn btn-outline-success btn-sm dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-grid-3x3-gap-fill"></i><span th:text="#{web.reception}">Ресепшен</span>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end">
+                        <a class="dropdown-item" th:href="@{/reception/calendar}" th:text="#{web.board}">Календарь</a>
+                        <a class="dropdown-item" th:href="@{/reception/bookings}" th:text="#{web.bookings}">Брони</a>
+                        <a class="dropdown-item" th:href="@{/reception/rooms}" th:text="#{web.inventory}">Номерной фонд</a>
+                        <a class="dropdown-item" th:href="@{/reception/guests}" th:text="#{web.currentGuests}">Текущие гости</a>
+                        <a class="dropdown-item" th:href="@{/reception/stays}" th:text="#{web.stays}">Проживания</a>
+                        <a class="dropdown-item" th:href="@{/reception/clients}" th:text="#{web.clients}">Клиенты</a>
+                        <a class="dropdown-item" th:href="@{/support}" th:text="#{web.support}">Поддержка</a>
+                    </div>
+                </div>
+                <a class="btn btn-outline-success btn-sm" sec:authorize="hasRole('CLEANER')" th:href="@{/cleaning/tasks}" th:text="#{web.cleaning}">Уборка</a>
+                <a class="btn btn-outline-success btn-sm" sec:authorize="hasRole('MANAGER')" th:href="@{/management/report}" th:text="#{web.report}">Отчет</a>
+                <a class="btn btn-outline-success btn-sm" sec:authorize="hasRole('GUEST')" th:href="@{/support}">
+                    <i class="bi bi-chat-dots"></i> <span th:text="#{web.support}">Поддержка</span>
+                </a>
+                <div class="dropdown hb-admin-menu" sec:authorize="hasRole('GUEST')">
+                    <button class="btn btn-outline-success btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-person-circle"></i> <span th:text="#{web.account}">Личный кабинет</span>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end">
+                        <a class="dropdown-item" th:href="@{/guest/bookings}" th:text="#{web.myBookings}">Мои брони</a>
+                        <a class="dropdown-item" th:href="@{/guest/stays}" th:text="#{web.myStays}">Мои проживания</a>
+                        <a class="dropdown-item" th:href="@{/guest/profile}" th:text="#{web.profile}">Профиль</a>
+                    </div>
+                </div>
+                <form sec:authorize="isAuthenticated()" method="post" th:action="@{/logout}" class="d-inline ms-2">
+                    <button type="submit" class="btn btn-outline-secondary btn-sm"><i class="bi bi-box-arrow-right"></i> <span th:text="#{web.logout}">Выйти</span></button>
+                </form>
+                <a sec:authorize="isAnonymous()" th:href="@{/login}" class="btn btn-outline-success btn-sm">
+                    <i class="bi bi-box-arrow-in-right"></i> <span th:text="#{web.login}">Войти</span>
+                </a>
+                <a sec:authorize="isAnonymous()" th:href="@{/register}" class="btn btn-success btn-sm ms-2" th:text="#{web.register}">Регистрация</a>
+            </div>
         </div>
-    </nav>
-</header>
-<div id="content" class="container page-content" tabindex="-1">
-    <p th:if="${notice != null}" class="alert alert-success" role="status" th:text="${notice}"></p>
+    </div>
+</nav>
+<div class="container mt-3" th:if="${notice != null}">
+    <p class="alert alert-success alert-dismissible fade show" role="status"><span th:text="${notice}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" th:aria-label="#{web.close}"></button>
+    </p>
+</div>
+<div id="content" class="min-vh-100 pb-5" th:classappend="${fullWidth} == true ? '' : ' container page-content'" tabindex="-1">
     <main th:replace="${content}"></main>
 </div>
-<footer class="container site-footer">Гостиница</footer>
+<footer class="py-4 mt-5 border-top">
+    <div class="container text-center text-secondary">
+        <p class="mb-0">&copy; 2026 Aura Hotel. <span th:text="#{web.footer}">Бронирование номеров.</span></p>
+    </div>
+</footer>
 </body>
 </html>

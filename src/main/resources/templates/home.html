@@ -1,21 +1,90 @@
 <!doctype html>
-<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
-      th:replace="~{layout :: page('Бронирование номеров', ~{::main})}">
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{layout :: page('Aura Hotel', ~{::main})}">
 <main>
-    <section class="hotel-hero">
-        <div class="hero-copy">
-            <h1>Бронирование номеров</h1>
-            <p>Укажите даты заезда и выезда, чтобы увидеть свободные номера и стоимость проживания.</p>
-            <a class="btn btn-primary" th:href="@{/rooms}">Найти номер</a>
+<section class="hb-hero">
+    <div class="container hb-hero-inner">
+        <h1 class="hb-title" th:text="#{web.heroTitle}">Найдите свой номер в Aura Hotel</h1>
+        <p class="hb-lead" th:text="#{web.heroLead}"></p>
+    </div>
+</section>
+<div class="container">
+    <form method="get" th:action="@{/rooms}" class="hb-search hb-fade-up">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label for="search" th:text="#{web.search}">Поиск</label>
+                <div class="hb-suggest-wrap">
+                    <input type="search" id="search" name="search" class="form-control" list="room-suggestions" maxlength="120" th:placeholder="#{web.searchPlaceholder}">
+                    <datalist id="room-suggestions"><option th:each="type : ${types}" th:value="${type.name()}"></option></datalist>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <label for="checkIn" th:text="#{web.checkIn}">Заезд</label>
+                <input type="date" id="checkIn" name="checkIn" class="form-control" th:min="${today}" th:value="${filters.checkIn()}">
+            </div>
+            <div class="col-md-2">
+                <label for="checkOut" th:text="#{web.checkOut}">Выезд</label>
+                <input type="date" id="checkOut" name="checkOut" class="form-control" th:min="${today.plusDays(1)}" th:value="${filters.checkOut()}">
+            </div>
+            <div class="col-md-2">
+                <label for="guestCount" th:text="#{web.guests}">Гостей</label>
+                <input type="number" id="guestCount" name="guestCount" min="1" max="32767" class="form-control" th:value="${filters.guestCount()}">
+            </div>
+            <div class="col-md-2">
+                <label for="type" th:text="#{web.types}">Тип номера</label>
+                <select id="type" name="type" class="form-select">
+                    <option value="" th:text="#{web.all}">Все</option>
+                    <option th:each="type : ${types}" th:value="${type.code()}" th:text="${type.name()}"></option>
+                </select>
+            </div>
+            <div class="col-md-1 d-grid">
+                <button class="hb-btn hb-btn-primary" type="submit" th:aria-label="#{web.find}"><i class="bi bi-search"></i></button>
+            </div>
         </div>
-        <div class="hero-photo" aria-hidden="true"></div>
-    </section>
-    <section sec:authorize="isAnonymous()" class="account-prompt">
-        <div>
-            <h2>Планируете поездку?</h2>
-            <p>В личном кабинете доступны подтверждения бронирований и история проживаний.</p>
+    </form>
+</div>
+<section class="hb-band">
+    <div class="container">
+        <div class="hb-stat-grid">
+            <div class="hb-stat hb-fade-up"><strong>Aura</strong><span>Hotel</span></div>
+            <div class="hb-stat hb-fade-up"><strong th:text="${roomCount}">0</strong><span th:text="#{web.inventory}"></span></div>
+            <div class="hb-stat hb-fade-up"><strong th:text="${types.size()}">0</strong><span th:text="#{web.types}"></span></div>
+            <div class="hb-stat hb-fade-up"><strong>24/7</strong><span th:text="#{web.online}"></span></div>
         </div>
-        <a class="btn btn-outline-dark" th:href="@{/register}">Создать аккаунт</a>
-    </section>
+    </div>
+</section>
+<section class="hb-band pt-0">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+            <div><h2 class="hb-section-title" th:text="#{web.popular}"></h2>
+                <p class="hb-section-subtitle mb-0" th:text="#{web.popularLead}"></p></div>
+            <a th:href="@{/rooms}" class="hb-btn hb-btn-soft"><span th:text="#{web.rooms}"></span> <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="hb-slider">
+            <th:block th:each="card : ${cards}">
+                <article th:replace="~{catalog-widgets :: card(${card}, ${filters}, false)}"></article>
+            </th:block>
+        </div>
+    </div>
+</section>
+<section class="hb-band pt-0">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+            <div><h2 class="hb-section-title" th:text="#{web.catalog}"></h2>
+                <p class="hb-section-subtitle mb-0" th:text="#{web.catalogLead}"></p></div>
+            <a th:href="@{/rooms}" class="hb-btn hb-btn-soft" th:text="#{web.rooms}"></a>
+        </div>
+        <div class="hb-hotel-grid">
+            <th:block th:each="card : ${cards}">
+                <article th:replace="~{catalog-widgets :: card(${card}, ${filters}, true)}"></article>
+            </th:block>
+        </div>
+    </div>
+</section>
+<section class="hb-band pt-0" th:unless="${reviews.isEmpty()}">
+    <div class="container">
+        <h2 class="hb-section-title" th:text="#{web.reviews}"></h2>
+        <div th:replace="~{catalog-widgets :: reviews(${reviews})}"></div>
+    </div>
+</section>
 </main>
 </html>

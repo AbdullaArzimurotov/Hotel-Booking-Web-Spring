@@ -1,35 +1,60 @@
 <!doctype html>
-<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
-      th:replace="~{layout :: page('Свободные номера', ~{::main})}">
-<main>
-    <h1>Свободные номера</h1>
-    <form class="panel row g-3 align-items-end" th:action="@{/rooms}" method="get">
-        <label class="col-md-3">Заезд
-            <input class="form-control" type="date" name="checkIn" th:min="${today}" th:value="${from}" required>
-        </label>
-        <label class="col-md-3">Выезд
-            <input class="form-control" type="date" name="checkOut" th:min="${today.plusDays(1)}" th:value="${to}" required>
-        </label>
-        <label class="col-md-3">Гостей
-            <input class="form-control" type="number" name="guestCount" min="1" max="32767" th:value="${guests}" required>
-        </label>
-        <div class="col-md-3"><button class="btn btn-primary w-100" type="submit">Найти номера</button></div>
-    </form>
-    <p th:if="${searchError != null}" class="alert alert-danger mt-3" role="alert" th:text="${searchError}"></p>
-    <div th:if="${results != null}" class="mt-4">
-        <p th:if="${results.isEmpty()}" class="panel">Свободных номеров нет. Выберите другие даты либо измените число гостей.</p>
-        <div class="row g-3">
-            <article th:each="room : ${results}" class="col-md-6">
-                <div class="panel room-card h-100">
-                    <div class="room-number">Номер <strong th:text="${room.number()}"></strong></div>
-                    <h2 th:text="${room.type()}"></h2>
-                    <p th:text="|Вместимость до ${room.capacity()} чел.|"></p>
-                    <p class="room-price"><strong th:text="${room.nightlyPrice()}"></strong> ₽ за ночь</p>
-                    <a class="btn btn-outline-dark" sec:authorize="isAnonymous() or hasRole('GUEST')"
-                       th:href="@{/guest/bookings/new(roomNumber=${room.number()},checkIn=${from},checkOut=${to},guestCount=${guests})}">Выбрать</a>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{layout :: page(#{web.catalog}, ~{::main})}">
+<main class="hb-band">
+<div class="container">
+    <h1 class="hb-section-title" th:text="#{web.catalog}"></h1>
+    <p class="hb-section-subtitle" th:text="#{web.catalogLead}"></p>
+    <form method="get" th:action="@{/rooms}" class="hb-search mt-4 mb-4">
+        <div class="row g-3 align-items-end">
+            <div class="col-lg-3"><label for="search" th:text="#{web.search}"></label>
+                <div class="hb-suggest-wrap">
+                    <input id="search" name="search" type="search" maxlength="120" class="form-control" list="room-suggestions"
+                           th:value="${filters.search()}" th:placeholder="#{web.searchPlaceholder}">
+                    <datalist id="room-suggestions"><option th:each="type : ${types}" th:value="${type.name()}"></option></datalist>
                 </div>
-            </article>
+            </div>
+            <div class="col-lg-2"><label for="type" th:text="#{web.types}"></label>
+                <select id="type" name="type" class="form-select">
+                    <option value="" th:text="#{web.all}"></option>
+                    <option th:each="type : ${types}" th:value="${type.code()}" th:text="${type.name()}"
+                            th:selected="${type.code() == filters.type()}"></option>
+                </select>
+            </div>
+            <div class="col-lg-2"><label for="onlyAvailable" th:text="#{web.availability}"></label>
+                <select id="onlyAvailable" name="onlyAvailable" class="form-select">
+                    <option value="" th:text="#{web.all}"></option>
+                    <option value="true" th:selected="${filters.onlyAvailable() == true}" th:text="#{web.onlyAvailable}"></option>
+                </select>
+            </div>
+            <div class="col-lg-2"><label for="amenity" th:text="#{web.amenities}"></label>
+                <select id="amenity" name="amenity" class="form-select">
+                    <option value="" th:text="#{web.all}"></option>
+                    <option th:each="item : ${amenities}" th:value="${item.id()}" th:text="${item.name()}"
+                            th:selected="${item.id() == filters.amenity()}"></option>
+                </select>
+            </div>
+            <div class="col-lg-1"><label for="guestCount" th:text="#{web.guests}"></label>
+                <input id="guestCount" name="guestCount" type="number" min="1" max="32767" class="form-control" th:value="${filters.guestCount()}" required></div>
+            <div class="col-lg-2 d-grid"><button class="hb-btn hb-btn-primary" type="submit" th:text="#{web.find}"></button></div>
+            <div class="col-md-3"><label for="minPrice" th:text="#{web.priceMin}"></label>
+                <input id="minPrice" name="minPrice" type="number" min="0" step="0.01" class="form-control" th:value="${filters.minPrice()}"></div>
+            <div class="col-md-3"><label for="maxPrice" th:text="#{web.priceMax}"></label>
+                <input id="maxPrice" name="maxPrice" type="number" min="0" step="0.01" class="form-control" th:value="${filters.maxPrice()}"></div>
+            <div class="col-md-3"><label for="checkIn" th:text="#{web.checkIn}"></label>
+                <input id="checkIn" name="checkIn" type="date" class="form-control" th:min="${today}" th:value="${filters.checkIn()}" required></div>
+            <div class="col-md-3"><label for="checkOut" th:text="#{web.checkOut}"></label>
+                <input id="checkOut" name="checkOut" type="date" class="form-control" th:min="${today.plusDays(1)}" th:value="${filters.checkOut()}" required></div>
         </div>
+    </form>
+    <div th:if="${searchError != null}" class="alert alert-danger" role="alert" th:text="${searchError}"></div>
+    <div th:unless="${cards.isEmpty()}" class="hb-room-grid">
+        <th:block th:each="card : ${cards}">
+            <article th:replace="~{catalog-widgets :: card(${card}, ${filters}, false)}"></article>
+        </th:block>
     </div>
+    <div th:if="${searchError == null and cards.isEmpty()}" class="hb-panel p-4 text-center">
+        <h5 th:text="#{web.empty}"></h5><p class="text-secondary mb-0" th:text="#{web.tryDates}"></p>
+    </div>
+</div>
 </main>
 </html>

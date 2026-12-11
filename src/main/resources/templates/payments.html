@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{layout :: page(#{web.payment}, ~{::main})}">
+<main>
+<div class="section-heading mb-3">
+    <h1 class="hb-section-title" th:text="#{web.payment}"></h1>
+    <a class="hb-btn hb-btn-soft" th:href="@{/reception/bookings}" th:text="#{web.back}"></a>
+</div>
+<div class="hb-account-grid">
+    <div class="hb-panel p-4">
+        <p><strong th:text="${info.booking().reference()}"></strong> · <span th:text="${info.booking().guestName()}"></span></p>
+        <p th:text="|#{web.total} ${info.booking().plannedAmount()} ₽|"></p>
+        <div class="table-responsive">
+            <table class="table">
+                <thead><tr><th th:text="#{web.date}"></th><th th:text="#{web.amount}"></th><th th:text="#{web.payment}"></th></tr></thead>
+                <tbody>
+                    <tr th:each="p : ${payments}">
+                        <td th:text="${#temporals.format(p.recordedAt(),'dd.MM.yyyy HH:mm')}"></td><td th:text="|${p.amount()} ₽|"></td>
+                        <td th:switch="${p.method()}"><span th:case="'CARD'">Карта</span><span th:case="'TRANSFER'">Перевод</span><span th:case="*">Наличные</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="actions">
+            <a class="hb-btn hb-btn-soft" th:href="@{/reception/bookings/{id}/documents/pdf(id=${info.booking().id()})}">PDF</a>
+            <a class="hb-btn hb-btn-soft" th:href="@{/reception/bookings/{id}/documents/xlsx(id=${info.booking().id()})}">Excel</a>
+            <a class="hb-btn hb-btn-soft" th:href="@{/reception/bookings/{id}/documents/docx(id=${info.booking().id()})}">Word</a>
+            <a class="hb-btn hb-btn-soft" th:href="@{/reception/bookings/{id}/documents/print(id=${info.booking().id()})}" th:text="#{web.print}"></a>
+        </div>
+    </div>
+    <div class="hb-panel p-4">
+        <form th:if="${info.booking().status() != 'CANCELLED'}" class="hb-form field-stack" method="post"
+              th:action="@{/reception/bookings/{id}/payments(id=${info.booking().id()})}">
+            <input type="hidden" name="requestKey" th:value="${requestKey}">
+            <label><span th:text="#{web.amount}"></span><input type="number" min="0.01" step="0.01" name="amount" class="form-control" required></label>
+            <label><span th:text="#{web.payment}"></span>
+                <select name="method" class="form-select" required><option value="CASH">Наличные</option><option value="CARD">Карта</option><option value="TRANSFER">Перевод</option></select>
+            </label>
+            <button type="submit" class="hb-btn hb-btn-primary" th:text="#{web.save}"></button>
+        </form>
+        <p th:unless="${info.booking().status() != 'CANCELLED'}" th:text="#{booking.CANCELLED}"></p>
+    </div>
+</div>
+</main>
+</html>

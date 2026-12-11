@@ -24,6 +24,9 @@ public class Account {
     @Column(nullable = false)
     private String email;
 
+    @Column(length = 32)
+    private String loginName;
+
     @Column(nullable = false)
     private String fullName;
 
@@ -36,11 +39,12 @@ public class Account {
     protected Account() {
     }
 
-    Account(Role role, String email, String fullName, String passwordHash) {
+    Account(Role role, String email, String fullName, String passwordHash, String loginName) {
         this.role = role;
         this.email = email;
         this.fullName = fullName;
         this.passwordHash = passwordHash;
+        this.loginName = loginName;
     }
 
     void update(Role newRole, String newName, boolean active) {

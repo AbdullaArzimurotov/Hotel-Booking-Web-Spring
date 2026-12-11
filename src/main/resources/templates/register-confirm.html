@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{layout :: page(#{web.confirmTitle}, ~{::main})}">
+<main class="row justify-content-center py-4">
+<div class="col-md-6">
+    <div class="hb-panel p-4">
+        <h2 class="mb-3" th:text="#{web.confirmTitle}"></h2>
+        <p th:text="#{web.confirmLead}"></p>
+        <p th:if="${confirmationError != null}" th:text="${confirmationError}" class="alert alert-danger" role="alert"></p>
+        <form class="hb-form field-stack" method="post" th:action="@{/register/confirm}">
+            <input type="hidden" name="challengeId" th:value="${challengeId}">
+            <label><span th:text="#{web.confirmCode}"></span>
+                <input type="text" name="code" class="form-control" inputmode="numeric"
+                       autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+            </label>
+            <div><button type="submit" class="hb-btn hb-btn-primary" th:text="#{web.confirm}"></button></div>
+        </form>
+        <p class="mt-3"><a th:href="@{/register}" th:text="#{web.resend}"></a></p>
+    </div>
+</div>
+</main>
+</html>

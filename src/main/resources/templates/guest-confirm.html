@@ -1,21 +1,64 @@
 <!doctype html>
-<html lang="ru" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Подтверждение брони', ~{::main})}">
-<main class="auth-panel panel">
-    <h1>Подтвердите бронь</h1>
-    <dl class="summary-list">
-        <dt>Номер</dt><dd th:text="|${offer.number()} · ${offer.type()}|"></dd>
-        <dt>Заезд</dt><dd th:text="${booking.checkIn()}"></dd>
-        <dt>Выезд</dt><dd th:text="${booking.checkOut()}"></dd>
-        <dt>Гостей</dt><dd th:text="${booking.guestCount()}"></dd>
-        <dt>Тариф</dt><dd th:text="|${offer.nightlyPrice()} ₽ за ночь|"></dd>
-    </dl>
-    <form th:action="@{/guest/bookings}" method="post">
-        <input type="hidden" name="roomNumber" th:value="${booking.roomNumber()}">
-        <input type="hidden" name="checkIn" th:value="${booking.checkIn()}">
-        <input type="hidden" name="checkOut" th:value="${booking.checkOut()}">
-        <input type="hidden" name="guestCount" th:value="${booking.guestCount()}">
-        <input type="hidden" name="requestKey" th:value="${booking.requestKey()}">
-        <button class="btn btn-primary" type="submit">Забронировать</button>
-    </form>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{layout :: page(#{web.bookingDetails}, ~{::main})}">
+<main>
+<h1 class="hb-section-title mb-4" th:text="#{web.bookingDetails}"></h1>
+<div class="hb-account-grid">
+    <div class="hb-panel p-4">
+        <form class="hb-form field-stack" th:action="@{/guest/bookings}" method="post" data-booking-quote th:attr="data-base=${baseTotal}">
+            <input type="hidden" name="roomNumber" th:value="${booking.roomNumber()}">
+            <input type="hidden" name="checkIn" th:value="${booking.checkIn()}">
+            <input type="hidden" name="checkOut" th:value="${booking.checkOut()}">
+            <input type="hidden" name="guestCount" th:value="${booking.guestCount()}">
+            <input type="hidden" name="requestKey" th:value="${booking.requestKey()}">
+            <input type="hidden" name="expectedTotal" value="">
+            <div class="row g-3">
+                <div class="col-md-4"><span class="text-secondary" th:text="#{web.room}"></span>
+                    <p class="fw-semibold" th:text="|${offer.number()} · ${offer.type()}|"></p></div>
+                <div class="col-md-3"><span class="text-secondary" th:text="#{web.checkIn}"></span><p th:text="${booking.checkIn()}"></p></div>
+                <div class="col-md-3"><span class="text-secondary" th:text="#{web.checkOut}"></span><p th:text="${booking.checkOut()}"></p></div>
+                <div class="col-md-2"><span class="text-secondary" th:text="#{web.guests}"></span><p th:text="${booking.guestCount()}"></p></div>
+            </div>
+            <label><span th:text="#{web.payment}"></span>
+                <select class="form-select mt-1" name="paymentMethod">
+                    <option value="PAY_AT_HOTEL" th:text="#{web.payHotel}"></option>
+                    <option value="ONLINE_DEMO" th:text="#{web.payDemo}"></option>
+                </select>
+            </label>
+            <label th:if="${breakfast != null}" class="form-check">
+                <input class="form-check-input" type="checkbox" name="breakfast" value="true"
+                       th:attr="data-extra-price=${breakfast.included() ? 0 : breakfast.price().multiply(nights)}">
+                <span class="form-check-label" th:text="|${breakfast.title()} · ${breakfast.included() ? '0' : breakfast.price()} ₽ #{web.perNight}|"></span>
+            </label>
+            <label th:if="${transfer != null}" class="form-check">
+                <input class="form-check-input" type="checkbox" name="transfer" value="true"
+                       th:attr="data-extra-price=${transfer.included() ? 0 : transfer.price()}">
+                <span class="form-check-label" th:text="|${transfer.title()} · ${transfer.included() ? '0' : transfer.price()} ₽|"></span>
+            </label>
+            <label th:each="extra : ${additionalServices}" class="form-check">
+                <input class="form-check-input" type="checkbox" name="extraCodes" th:value="${extra.code()}"
+                       th:attr="data-extra-price=${extra.included() ? 0 : extra.price()}">
+                <span class="form-check-label" th:text="|${extra.title()} · ${extra.included() ? 0 : extra.price()} ₽|"></span>
+                <span class="d-block text-muted" th:text="${extra.description()}"></span>
+            </label>
+            <fieldset th:if="${transfer != null}" id="transfer-fields" class="row g-3">
+                <div class="col-md-5"><label for="airport" th:text="#{web.airport}"></label>
+                    <input id="airport" name="airport" class="form-control" maxlength="120"></div>
+                <div class="col-md-3"><label for="flight" th:text="#{web.flight}"></label>
+                    <input id="flight" name="flight" class="form-control" maxlength="24"></div>
+                <div class="col-md-4"><label for="pickupAt" th:text="#{web.pickup}"></label>
+                    <input id="pickupAt" name="pickupAt" class="form-control" type="datetime-local"></div>
+            </fieldset>
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div><span th:text="#{web.total}"></span> <strong class="hb-price" id="booking-total" th:text="|${baseTotal} ₽|"></strong></div>
+                <button class="hb-btn hb-btn-primary" type="submit" th:text="#{web.book}"></button>
+            </div>
+        </form>
+    </div>
+    <aside class="hb-panel p-4">
+        <h2 class="h5" th:text="${offer.type()}"></h2>
+        <p class="hb-price" th:text="|${offer.nightlyPrice()} ₽ #{web.perNight}|"></p>
+        <img th:src="@{/images/aura-room.jpg}" class="img-fluid rounded" th:alt="${offer.type()}">
+    </aside>
+</div>
 </main>
 </html>

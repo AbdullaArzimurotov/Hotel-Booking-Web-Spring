@@ -39,8 +39,9 @@ class StaffController {
     }
 
     @GetMapping("/cleaning/tasks")
-    String cleaning(Model model) {
+    String cleaning(Principal principal, Model model) {
         model.addAttribute("tasks", cleaning.pending());
+        model.addAttribute("completed", cleaning.completedBy(accounts.requireActive(principal.getName()).id()));
         return "cleaning";
     }
 

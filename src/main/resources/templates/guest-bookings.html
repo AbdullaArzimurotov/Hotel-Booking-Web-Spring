@@ -1,10 +1,20 @@
 <!doctype html>
-<html lang="ru" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Мои бронирования', ~{::main})}">
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{layout :: page(#{web.myBookings}, ~{::main})}">
 <main>
-    <div class="section-heading">
-        <h1>Мои бронирования</h1>
-        <a class="btn btn-primary" th:href="@{/rooms}">Найти номер</a>
-    </div>
+<div class="section-heading mb-3">
+    <h1 class="hb-section-title" th:text="#{web.myBookings}"></h1>
+    <a class="hb-btn hb-btn-primary" th:href="@{/rooms}" th:text="#{web.find}"></a>
+</div>
+<div class="hb-account-grid">
     <div th:replace="~{booking-table :: rows(${bookings}, false, null)}"></div>
+    <aside class="hb-panel p-4">
+        <h2 class="h5" th:text="#{web.account}"></h2>
+        <div class="d-grid gap-2">
+            <a class="hb-btn hb-btn-soft" th:href="@{/guest/stays}" th:text="#{web.myStays}"></a>
+            <a class="hb-btn hb-btn-soft" th:href="@{/guest/profile}" th:text="#{web.profile}"></a>
+            <a class="hb-btn hb-btn-soft" th:href="@{/support}" th:text="#{web.support}"></a>
+        </div>
+    </aside>
+</div>
 </main>
 </html>

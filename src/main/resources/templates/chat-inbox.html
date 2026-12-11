@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{layout :: page(#{web.support}, ~{::main})}">
+<main>
+<h1 class="hb-section-title mb-3" th:text="#{web.support}"></h1>
+<div class="hb-panel p-4">
+    <div class="list-group list-group-flush">
+        <a th:each="thread : ${threads}" class="list-group-item list-group-item-action"
+           th:href="@{/support/{id}(id=${thread.id()})}">
+            <strong th:text="${thread.guestName()}"></strong>
+            <p class="text-secondary mb-0" th:text="${#strings.abbreviate(thread.latestMessage(),120)}"></p>
+        </a>
+    </div>
+    <p th:if="${threads.isEmpty()}" class="mb-0 text-secondary" th:text="#{web.noMessages}"></p>
+</div>
+</main>
+</html>

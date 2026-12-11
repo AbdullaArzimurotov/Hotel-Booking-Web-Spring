@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{layout :: page(${card.type().name()}, ~{::main})}">
+<main>
+<section class="hb-band hb-detail-hero">
+    <div class="container">
+        <div class="hb-account-grid">
+            <div class="hb-panel p-3">
+                <img id="gallery-main" th:src="@{/images/{image}(image=${card.image()})}" class="hb-gallery-main" th:alt="${card.type().name()}">
+                <div class="hb-gallery-strip mt-2">
+                    <button class="gallery-button" data-gallery-image type="button" aria-pressed="true" th:aria-label="#{web.room}">
+                        <img th:src="@{/images/{image}(image=${card.image()})}" alt="">
+                    </button>
+                    <button class="gallery-button" data-gallery-image type="button" aria-pressed="false" aria-label="Aura Hotel">
+                        <img th:src="@{/images/aura-exterior.jpg}" alt="">
+                    </button>
+                </div>
+            </div>
+            <aside class="hb-panel p-4">
+                <span class="hb-pill">Aura Hotel</span>
+                <h1 class="hb-section-title mt-3" th:text="${card.type().name()}"></h1>
+                <p th:text="${card.type().description()}"></p>
+                <div class="hb-pill-row">
+                    <span class="hb-pill" th:text="|#{web.capacity} · ${card.type().capacity()}|"></span>
+                    <span class="hb-pill" th:each="amenity : ${card.amenities()}" th:text="${amenity.name()}"></span>
+                </div>
+                <div class="mt-4"><span class="hb-price" th:text="|${card.type().basePrice()} ₽|"></span> <span th:text="#{web.perNight}"></span></div>
+                <a href="#booking" class="hb-btn hb-btn-primary mt-3" th:text="#{web.book}"></a>
+            </aside>
+        </div>
+    </div>
+</section>
+<section class="hb-band pt-2" id="booking">
+    <div class="container">
+        <div class="hb-panel p-4">
+            <h2 class="hb-section-title" th:text="#{web.bookingDetails}"></h2>
+            <form method="get" th:action="@{/rooms/{id}(id=${card.type().id()})}" class="row g-3 align-items-end hb-form my-2">
+                <div class="col-md-3"><label for="checkIn" th:text="#{web.checkIn}"></label><input id="checkIn" name="checkIn" type="date" class="form-control" th:min="${today}" th:value="${filters.checkIn()}" required></div>
+                <div class="col-md-3"><label for="checkOut" th:text="#{web.checkOut}"></label><input id="checkOut" name="checkOut" type="date" class="form-control" th:min="${today.plusDays(1)}" th:value="${filters.checkOut()}" required></div>
+                <div class="col-md-3"><label for="guestCount" th:text="#{web.guests}"></label><input id="guestCount" name="guestCount" type="number" min="1" max="32767" class="form-control" th:value="${filters.guestCount()}" required></div>
+                <div class="col-md-3 d-grid"><button class="hb-btn hb-btn-soft" th:text="#{web.find}"></button></div>
+            </form>
+            <p th:if="${card.available().isEmpty()}" class="text-secondary" th:text="#{web.tryDates}"></p>
+            <div class="row g-3 pt-2">
+                <div th:each="room : ${card.available()}" class="col-lg-4 col-md-6">
+                    <div class="hb-panel p-3 d-flex align-items-center justify-content-between gap-2" th:attr="data-room-number=${room.number()}">
+                        <span th:text="|#{web.room} ${room.number()}|"></span>
+                        <a class="hb-btn hb-btn-primary" th:href="@{/guest/bookings/new(roomNumber=${room.number()},checkIn=${filters.checkIn()},checkOut=${filters.checkOut()},guestCount=${filters.guestCount()})}" th:text="#{web.book}"></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="mt-4">
+            <h2 class="hb-section-title" th:text="#{web.reviews}"></h2>
+            <p th:if="${reviews.isEmpty()}" th:text="#{web.noReviews}"></p>
+            <div th:replace="~{catalog-widgets :: reviews(${reviews})}"></div>
+        </div>
+    </div>
+</section>
+</main>
+</html>

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{layout :: page(#{web.currentGuests}, ~{::main})}">
+<main>
+<h1 class="hb-section-title mb-3" th:text="#{web.currentGuests}"></h1>
+<p class="hb-panel p-4" th:if="${guests.isEmpty()}" th:text="#{web.noGuests}"></p>
+<div th:unless="${guests.isEmpty()}" class="card table-responsive">
+    <table class="table align-middle mb-0">
+        <thead><tr><th th:text="#{web.fullName}"></th><th th:text="#{web.room}"></th><th th:text="#{web.checkIn}"></th><th th:text="#{web.checkOut}"></th><th th:text="#{web.actions}"></th></tr></thead>
+        <tbody>
+            <tr th:each="guest : ${guests}" th:attr="data-stay-id=${guest.stayId()}">
+                <td th:text="${guest.guestName()}"></td><td th:text="${guest.roomNumber()}"></td>
+                <td th:text="${guest.checkInDate()}"></td><td th:text="${guest.checkOut()}"></td>
+                <td><div class="actions">
+                    <a class="btn btn-outline-success btn-sm" th:href="@{/reception/stays}" th:text="#{web.stays}"></a>
+                    <a class="btn btn-outline-success btn-sm" th:href="@{/reception/bookings/{id}/payments(id=${guest.bookingId()})}" th:text="#{web.payment}"></a>
+                </div></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+</main>
+</html>

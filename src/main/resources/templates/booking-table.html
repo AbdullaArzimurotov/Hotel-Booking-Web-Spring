@@ -7,7 +7,7 @@
             <thead><tr>
                 <th scope="col">Бронь</th><th th:if="${staff}" scope="col">Гость</th><th scope="col">Номер</th>
                 <th scope="col">Заезд</th><th scope="col">Выезд</th><th scope="col">Гостей</th>
-                <th scope="col">Статус</th><th scope="col">Сумма, ₽</th><th th:if="${staff}" scope="col">Действия</th>
+                <th scope="col">Статус</th><th scope="col">Сумма, ₽</th><th scope="col">Действия</th>
             </tr></thead>
             <tbody><tr th:each="b : ${bookings}" th:attr="data-booking-id=${b.id()}">
                 <td class="booking-ref" th:text="${b.reference()}"></td>
@@ -16,6 +16,8 @@
                 <td th:text="${b.guestCount()}"></td>
                 <td th:text="${#messages.msg('booking.' + b.status())}"></td><td th:text="${b.plannedAmount()}"></td>
                 <td th:if="${staff}">
+                    <a class="btn btn-outline-success btn-sm mb-1"
+                       th:href="@{/reception/bookings/{id}/payments(id=${b.id()})}" th:text="#{web.receipt}"></a>
                     <div class="actions" th:if="${b.status() == 'CONFIRMED'}">
                         <form th:if="${b.checkIn().equals(date)}" th:action="@{/reception/bookings/{id}/check-in(id=${b.id()})}" method="post">
                             <button class="btn btn-primary btn-sm">Заселить</button>
@@ -24,6 +26,13 @@
                             <button class="btn btn-outline-dark btn-sm">Отменить</button>
                         </form>
                     </div>
+                </td>
+                <td th:unless="${staff}">
+                    <a class="btn btn-outline-success btn-sm mb-1"
+                       th:href="@{/guest/bookings/{id}/confirmation.pdf(id=${b.id()})}">PDF</a>
+                    <form th:if="${b.status() == 'CONFIRMED'}" th:action="@{/guest/bookings/{id}/cancel(id=${b.id()})}" method="post">
+                        <button class="btn btn-outline-dark btn-sm" type="submit">Отменить</button>
+                    </form>
                 </td>
             </tr></tbody>
         </table>

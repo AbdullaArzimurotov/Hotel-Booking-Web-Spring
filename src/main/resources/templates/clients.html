@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{layout :: page(#{web.clients}, ~{::main})}">
+<main>
+<h1 class="hb-section-title mb-3" th:text="#{web.clients}"></h1>
+<div class="card">
+    <div class="card-header">
+        <label for="client-search" th:text="#{web.findGuest}"></label>
+        <input type="search" class="form-control" id="client-search" data-filter-table="client-list">
+    </div>
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead><tr><th th:text="#{web.fullName}"></th><th th:text="#{web.loginName}"></th><th th:text="#{web.email}"></th><th th:text="#{web.phone}"></th><th th:text="#{web.status}"></th></tr></thead>
+            <tbody id="client-list">
+                <tr th:each="client : ${clients}">
+                    <td th:text="${client.fullName()}"></td><td th:text="${client.loginName() ?: '—'}"></td>
+                    <td th:text="${client.email()}"></td><td th:text="${#strings.isEmpty(client.phone()) ? '—' : client.phone()}"></td>
+                    <td th:text="${client.enabled()} ? #{web.cleanActive} : '—'"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</main>
+</html>

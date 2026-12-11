@@ -6,6 +6,7 @@ import static ru.hotel.web.HotelException.missing;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -44,7 +45,12 @@ public class AccountService implements UserDetailsService, ApplicationRunner {
     public record Registration(
             @NotBlank @Size(max = 160) String fullName,
             @NotBlank @Email @Size(max = 254) String email,
-            @NotBlank @Size(min = 8, max = 72) String password) {
+            @NotBlank @Size(min = 8, max = 72) String password,
+            @Pattern(regexp = "[A-Za-z0-9][A-Za-z0-9_.-]{2,31}") String username) {
+
+        public Registration(String fullName, String email, String password) {
+            this(fullName, email, password, null);
+        }
     }
 
     public record AccountChange(@NotBlank @Size(max = 160) String fullName,
@@ -52,18 +58,40 @@ public class AccountService implements UserDetailsService, ApplicationRunner {
     }
 
     public Account register(Registration form) {
+        if (form.username() == null || form.username().isBlank()) {
+            throw invalid("Придумайте логин.");
+        }
         return create(form, "GUEST");
     }
 
     @Transactional
     public Account create(Registration form, String code) {
-        String email = form.email().strip().toLowerCase(Locale.ROOT);
+        return createEncoded(form.fullName(), form.email(), form.username(), passwordHash(form.password()), code);
+    }
+
+    @Transactional
+    Account verified(Registration form, String encoded) {
+        return createEncoded(form.fullName(), form.email(), form.username(), encoded, "GUEST");
+    }
+
+    void requireAvailable(String email, String login) {
         if (accounts.findByEmailIgnoreCase(email).isPresent()) {
             throw conflict("Этот адрес электронной почты уже используется.");
         }
-        checkPassword(form.password());
-        Account account = new Account(role(code), email, form.fullName().strip(),
-                passwords.encode(form.password()));
+        requireAvailableLogin(login);
+    }
+
+    public void requireAvailableLogin(String login) {
+        if (login != null && accounts.findByLoginNameIgnoreCase(login).isPresent()) {
+            throw conflict("Этот логин уже занят.");
+        }
+    }
+
+    private Account createEncoded(String fullName, String rawEmail, String rawLogin, String encoded, String code) {
+        String email = rawEmail.strip().toLowerCase(Locale.ROOT);
+        String login = Optional.ofNullable(rawLogin).map(s -> s.toLowerCase(Locale.ROOT)).orElse(null);
+        requireAvailable(email, login);
+        Account account = new Account(role(code), email, fullName.strip(), encoded, login);
         return accounts.saveAndFlush(account);
     }
 
@@ -101,8 +129,10 @@ public class AccountService implements UserDetailsService, ApplicationRunner {
     }
 
     @Override
-    public UserDetails loadUserByUsername(String email) {
-        Account account = accounts.findByEmailIgnoreCase(email.strip())
+    public UserDetails loadUserByUsername(String identifier) {
+        String login = identifier.strip();
+        Account account = (login.contains("@") ? accounts.findByEmailIgnoreCase(login)
+                : accounts.findByLoginNameIgnoreCase(login))
                 .orElseThrow(() -> new UsernameNotFoundException("Учетная запись не найдена."));
         return User.withUsername(account.email()).password(account.passwordHash())
                 .roles(account.role()).disabled(!account.enabled()).build();
@@ -126,9 +156,10 @@ public class AccountService implements UserDetailsService, ApplicationRunner {
         return roles.findByCode(code).orElseThrow(() -> invalid("Выберите существующую роль."));
     }
 
-    private static void checkPassword(String password) {
+    String passwordHash(String password) {
         if (password.length() < 8 || password.getBytes(StandardCharsets.UTF_8).length > 72) {
             throw invalid("Пароль должен содержать не менее 8 символов и не более 72 байт.");
         }
+        return passwords.encode(password);
     }
 }

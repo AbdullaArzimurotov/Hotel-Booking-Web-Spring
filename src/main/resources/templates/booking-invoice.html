@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{layout :: page(#{web.receipt}, ~{::main})}">
+<main class="hb-panel p-4">
+<div class="section-heading">
+    <h1 class="hb-section-title" th:text="#{web.receipt}"></h1>
+    <button class="hb-btn hb-btn-soft no-print" type="button" data-print th:text="#{web.print}"></button>
+</div>
+<h2 class="h5">Aura Hotel</h2>
+<table class="table align-middle">
+    <tbody>
+        <tr th:each="line : ${document.lines()}"><th scope="row" th:text="${line.label()}"></th><td th:text="${line.value()}"></td></tr>
+    </tbody>
+</table>
+</main>
+</html>

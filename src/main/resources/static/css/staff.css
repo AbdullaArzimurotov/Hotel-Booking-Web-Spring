@@ -1,0 +1,274 @@
+/* ==========================================
+   БАЗОВЫЕ НАСТРОЙКИ И PWA
+   ========================================== */
+
+:root {
+    --primary-color: #0d6efd;
+    --success-color: #198754;
+    --warning-color: #ffc107;
+    --danger-color: #dc3545;
+    --offline-bg: #f8f9fa;
+}
+
+/* Для мобильных устройств (особенно iOS) */
+html {
+    height: 100%;
+    touch-action: manipulation;
+}
+
+body {
+    min-height: 100vh;
+    padding-bottom: env(safe-area-inset-bottom);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Скрытие полос прокрутки на мобильных */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #ccc;
+    border-radius: 3px;
+}
+
+/* ==========================================
+   АДАПТИВНАЯ ТИПОГРАФИКА
+   ========================================== */
+
+/* Mobile-first: базовые размеры для телефонов */
+html {
+    font-size: 14px;
+}
+
+@media (min-width: 768px) {
+    html {
+        font-size: 16px;
+    }
+}
+
+/* ==========================================
+   СПЕЦИФИЧЕСКИЕ СТИЛИ ДЛЯ РОЛЕЙ
+   ========================================== */
+
+/* Горничная — максимально крупные элементы для тач-интерфейса */
+.role-maid .btn {
+    min-height: 48px;
+    font-size: 1.1rem;
+}
+
+.role-maid .card {
+    margin-bottom: 1rem;
+    border-left: 4px solid var(--primary-color);
+}
+
+/* Админ — компактная шахматка */
+.role-admin .room-cell {
+    aspect-ratio: 1;
+    min-height: 80px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 2px solid #dee2e6;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-weight: 600;
+}
+
+.role-admin .room-cell:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    z-index: 10;
+}
+
+/* Статусы номеров для шахматки */
+.room-available { background-color: #d1e7dd; border-color: #198754; color: #0f5132; }
+.room-occupied { background-color: #f8d7da; border-color: #dc3545; color: #842029; }
+.room-cleaning { background-color: #fff3cd; border-color: #ffc107; color: #664d03; }
+.room-maintenance { background-color: #f8f9fa; border-color: #6c757d; color: #495057; }
+.room-blocked { background-color: #e2e3e5; border-color: #41464b; color: #41464b; }
+
+.status-filter {
+    cursor: pointer;
+}
+
+.status-filter.active {
+    outline: 3px solid rgba(13, 110, 253, 0.35);
+    transform: translateY(-1px);
+}
+
+/* ==========================================
+   ШАХМАТКА (АДМИН)
+   ========================================== */
+
+.chessboard {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 8px;
+    padding: 1rem;
+    background: #f8f9fa;
+    border-radius: 12px;
+}
+
+@media (max-width: 576px) {
+    .chessboard {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+    }
+
+    .room-cell {
+        min-height: 60px;
+        font-size: 0.9rem;
+    }
+}
+
+/* ==========================================
+   МОБИЛЬНЫЙ ИНТЕРФЕЙС ГОРНИЧНОЙ
+   ========================================== */
+
+.maid-task-card {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+    border-left: 5px solid var(--primary-color);
+    position: relative;
+    overflow: hidden;
+}
+
+.maid-task-card.priority-high { border-left-color: var(--danger-color); }
+.maid-task-card.priority-urgent { border-left-color: #6f42c1; animation: pulse 2s infinite; }
+
+.maid-task-card.completed {
+    opacity: 0.6;
+    background: #f8f9fa;
+    border-left-color: var(--success-color);
+}
+
+.task-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+.task-actions .btn {
+    flex: 1;
+    padding: 0.75rem;
+    font-weight: 600;
+}
+
+/* Анимация для срочных задач */
+@keyframes pulse {
+    0%, 100% { box-shadow: 0 2px 12px rgba(111, 66, 193, 0.2); }
+    50% { box-shadow: 0 4px 20px rgba(111, 66, 193, 0.4); }
+}
+
+/* ==========================================
+   ОФЛАЙН-ИНДИКАТОР И СТАТУСЫ
+   ========================================== */
+
+#offline-indicator {
+    z-index: 1050;
+    font-size: 0.9rem;
+    border-radius: 0;
+    margin-bottom: 0;
+}
+
+.sync-status {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--success-color);
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 50px;
+    font-size: 0.875rem;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    display: none;
+    z-index: 1040;
+}
+
+.sync-status.show {
+    display: block;
+    animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+    from { transform: translateY(100px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+/* ==========================================
+   ФОРМЫ БРОНИРОВАНИЯ (КЛИЕНТ)
+   ========================================== */
+
+.booking-form .form-control, .booking-form .form-select {
+    min-height: 48px;
+    font-size: 1rem;
+}
+
+.room-card {
+    border: 2px solid #dee2e6;
+    border-radius: 12px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.room-card:hover, .room-card.selected {
+    border-color: var(--primary-color);
+    background-color: #f8f9ff;
+}
+
+.room-card.selected {
+    box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.25);
+}
+
+/* ==========================================
+   УТИЛИТЫ
+   ========================================== */
+
+.z-50 { z-index: 50; }
+.text-truncate-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Pull-to-refresh индикатор (для мобильных) */
+.ptr-indicator {
+    text-align: center;
+    padding: 1rem;
+    color: #6c757d;
+    font-size: 0.875rem;
+    display: none;
+}
+
+.ptr-indicator.visible {
+    display: block;
+}
+
+/* ==========================================
+   ПЕЧАТЬ (ДЛЯ ОТЧЕТОВ)
+   ========================================== */
+
+@media print {
+    .navbar, .btn, .no-print {
+        display: none !important;
+    }
+
+    body {
+        background: white;
+    }
+
+    .container-fluid {
+        width: 100%;
+        max-width: none;
+    }
+}

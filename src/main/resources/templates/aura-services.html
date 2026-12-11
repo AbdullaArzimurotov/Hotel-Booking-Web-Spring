@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Услуги Aura Hotel', ~{::main})}">
+<main class="panel">
+    <h1>Услуги Aura Hotel</h1>
+    <p>Параметры используются сайтом и приложением при расчете новых бронирований.</p>
+    <form class="field-stack panel" method="post" th:each="service : ${services}"
+          th:action="@{/admin/mobile/services/{code}(code=${service.code()})}">
+        <h2 th:text="${service.title()}"></h2>
+        <label>Название <input class="form-control" name="title" th:value="${service.title()}" maxlength="120" required></label>
+        <label>Описание <textarea class="form-control" name="description" maxlength="2000" required th:text="${service.description()}"></textarea></label>
+        <label>Дни <input class="form-control" name="days" th:value="${service.days()}" maxlength="100"></label>
+        <label>Начало <input class="form-control" name="startsAt" type="time" th:value="${service.startsAt()}"></label>
+        <label>Окончание <input class="form-control" name="endsAt" type="time" th:value="${service.endsAt()}"></label>
+        <label>Место <input class="form-control" name="location" th:value="${service.location()}" maxlength="160"></label>
+        <label>Цена, ₽ <input class="form-control" name="price" type="number" step=".01" min="0" th:value="${service.price()}" required></label>
+        <label><input type="checkbox" name="included" value="true" th:checked="${service.included()}"> Включено в тариф</label>
+        <label><input type="checkbox" name="enabled" value="true" th:checked="${service.enabled()}"> Доступно для бронирования</label>
+        <button type="submit" class="btn btn-primary">Сохранить</button>
+    </form>
+</main>
+</html>

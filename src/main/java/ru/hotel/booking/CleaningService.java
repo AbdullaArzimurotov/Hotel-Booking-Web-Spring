@@ -18,9 +18,18 @@ public class CleaningService {
     }
 
     public record Task(long id, String roomNumber, OffsetDateTime createdAt, String operationalStatus) { }
+    public record CompletedTask(long id, String roomNumber, OffsetDateTime completedAt) { }
 
     public List<Task> pending() {
         return jdbc.sql("select * from v_cleaning_queue order by created_at,id").query(Task.class).list();
+    }
+
+    public List<CompletedTask> completedBy(long employee) {
+        return jdbc.sql("""
+                select t.id,r.number as room_number,t.completed_at
+                from cleaning_tasks t join rooms r on r.id=t.room_id
+                where t.assignee_id=? and t.status='DONE' order by t.completed_at desc,t.id desc limit 50
+                """).param(employee).query(CompletedTask.class).list();
     }
 
     @Transactional

@@ -9,6 +9,8 @@ interface AccountRepository extends JpaRepository<Account, Long> {
 
     Optional<Account> findByEmailIgnoreCase(String email);
 
+    Optional<Account> findByLoginNameIgnoreCase(String loginName);
+
     List<Account> findAllByOrderByIdAsc();
 
     List<Account> findByEnabledTrueAndRole_CodeOrderByFullNameAsc(String code);

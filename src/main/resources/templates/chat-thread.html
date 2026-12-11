@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{layout :: page(#{web.support}, ~{::main})}">
+<main>
+<div class="section-heading mb-3">
+    <h1 class="hb-section-title" th:text="#{web.support}"></h1>
+    <a sec:authorize="hasRole('RECEPTIONIST')" class="hb-btn hb-btn-soft" th:href="@{/support}" th:text="#{web.back}"></a>
+</div>
+<div class="hb-panel p-4">
+    <h2 class="h5" sec:authorize="hasRole('RECEPTIONIST')" th:if="${thread != null}" th:text="${thread.guestName()}"></h2>
+    <p th:if="${messages.isEmpty()}" class="text-secondary" th:text="#{web.noMessages}"></p>
+    <div class="d-grid gap-2 mb-4" aria-live="polite">
+        <article th:each="m : ${messages}" class="chat-message rounded border p-3"
+                 th:classappend="${m.senderId() == sender} ? ' ms-auto bg-success-subtle' : ' bg-body-tertiary'">
+            <small th:text="|${m.senderName()} · ${#temporals.format(m.createdAt(),'dd.MM HH:mm')}|"></small>
+            <p class="chat-content mb-0" th:text="${m.body()}"></p>
+        </article>
+    </div>
+    <form method="post" class="hb-form field-stack"
+          th:action="${thread == null} ? @{/support} : @{/support/{id}(id=${thread.id()})}">
+        <label><span th:text="#{web.message}"></span>
+            <textarea name="body" class="form-control" maxlength="3000" rows="3" required></textarea>
+        </label>
+        <div><button class="hb-btn hb-btn-primary" th:text="#{web.send}"></button></div>
+    </form>
+</div>
+</main>
+</html>

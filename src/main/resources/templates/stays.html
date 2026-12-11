@@ -7,7 +7,7 @@
         <table class="table align-middle">
             <thead><tr>
                 <th scope="col">Бронь</th><th scope="col">Номер</th><th scope="col">Заезд</th><th scope="col">Выезд</th>
-                <th scope="col">Статус</th><th scope="col">Начисление, ₽</th><th th:if="${reception == true}" scope="col">Действия</th>
+                <th scope="col">Статус</th><th scope="col">Начисление, ₽</th><th scope="col" th:text="#{web.actions}">Действия</th>
             </tr></thead>
             <tbody><tr th:each="s : ${stays}" th:attr="data-stay-id=${s.id()},data-stay-booking=${s.bookingId()}">
                 <td class="booking-ref" th:text="${s.reference()}"></td><td th:text="${s.roomNumber()}"></td><td th:text="${s.checkInDate()}"></td>
@@ -25,6 +25,18 @@
                             <button class="btn btn-primary btn-sm">Оформить выезд</button>
                         </form>
                     </div>
+                </td>
+                <td th:unless="${reception == true}">
+                    <details th:if="${s.status() == 'COMPLETED' and !reviewed.contains(s.id())}">
+                        <summary th:text="#{web.review}">Отзыв</summary>
+                        <form class="hb-form field-stack pt-2" method="post" th:action="@{/guest/stays/{id}/review(id=${s.id()})}">
+                            <label>Оценка<select name="rating" class="form-select" required>
+                                <option th:each="i : ${#numbers.sequence(5,1,-1)}" th:value="${i}" th:text="${i}"></option>
+                            </select></label>
+                            <label><span th:text="#{web.review}"></span><textarea rows="3" name="body" class="form-control" maxlength="2000" required></textarea></label>
+                            <button class="hb-btn hb-btn-primary" th:text="#{web.send}"></button>
+                        </form>
+                    </details>
                 </td>
             </tr></tbody>
         </table>

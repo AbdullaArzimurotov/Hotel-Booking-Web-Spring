@@ -1,18 +1,25 @@
 <!doctype html>
-<html lang="ru" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Вход', ~{::main})}">
-<main class="auth-panel panel">
-    <h1>Вход в гостиницу</h1>
-    <p th:if="${param.registered != null}" class="alert alert-success" role="status">Аккаунт создан. Войдите по email и паролю.</p>
-    <p th:if="${param.error != null}" class="alert alert-danger" role="alert">Проверьте email и пароль или обратитесь к администратору.</p>
-    <form class="field-stack" th:action="@{/login}" method="post">
-        <label>Электронная почта
-            <input class="form-control" type="email" name="username" autocomplete="username" maxlength="254" required>
-        </label>
-        <label>Пароль
-            <input class="form-control" type="password" name="password" autocomplete="current-password" required>
-        </label>
-        <button class="btn btn-primary" type="submit">Войти</button>
-    </form>
-    <p class="mt-3 mb-0"><a th:href="@{/register}">Зарегистрироваться</a></p>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{layout :: page(#{web.login}, ~{::main})}">
+<main class="py-5">
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="hb-panel p-4">
+            <h2 class="text-center mb-4" th:text="#{web.loginTitle}"></h2>
+            <form th:action="@{/login}" method="post" class="hb-form">
+                <p th:if="${param.registered != null}" class="alert alert-success" role="status" th:text="#{web.registered}"></p>
+                <p th:if="${param.error != null}" class="alert alert-danger" role="alert" th:text="#{web.badLogin}"></p>
+                <div class="mb-3"><label class="form-label" for="login" th:text="#{web.username}"></label>
+                    <input id="login" type="text" name="username" class="form-control form-control-lg" maxlength="254" autocomplete="username" required>
+                </div>
+                <div class="mb-3"><label class="form-label" for="password" th:text="#{web.password}"></label>
+                    <input id="password" type="password" name="password" class="form-control form-control-lg" autocomplete="current-password" required>
+                </div>
+                <div class="d-grid gap-2"><button type="submit" class="hb-btn hb-btn-primary" th:text="#{web.login}"></button></div>
+            </form>
+            <hr class="my-4">
+            <p class="text-center mb-0"><span th:text="#{web.noAccount}"></span> <a th:href="@{/register}" th:text="#{web.register}"></a></p>
+        </div>
+    </div>
+</div>
 </main>
 </html>
